@@ -19,6 +19,16 @@ const ColorFocus = (() => {
       light: { focus: "#92400E", heading: "#1D4ED8", note: "#6D28D9", subheading: "#0F766E", code: "#0F766E", quote: "#D97706", bullet: "#2563EB" },
       highlight: "soft",
     },
+    blush: {
+      label: "粉金",
+      dot: {
+        dark: "linear-gradient(135deg, #FF94C2 50%, #FFD166 50%)",
+        light: "linear-gradient(135deg, #BE185D 50%, #92400E 50%)",
+      },
+      dark: { focus: "#FFD166", heading: "#7CC4FF", note: "#C4B5FD", subheading: "#FF94C2", code: "#5EEAD4", quote: "#FF85B8", bullet: "#F9A8D4" },
+      light: { focus: "#92400E", heading: "#1D4ED8", note: "#6D28D9", subheading: "#BE185D", code: "#0F766E", quote: "#C81E68", bullet: "#C81E68" },
+      highlight: "soft",
+    },
     sea: {
       label: "海盐",
       dark: { focus: "#72DFCE", heading: "#A7C9FF", note: "#BEB5E9", subheading: "#9AE4B4", code: "#9EDDF1", quote: "#A7C9FF", bullet: "#72DFCE" },
@@ -141,9 +151,9 @@ const ColorFocus = (() => {
       [":is(h4, h5, h6, em):not(pre *)", "color: var(--cf-note)"],
       ["mark:not(pre *)", "color: var(--cf-focus); background: var(--cf-focus-fill); padding: var(--cf-focus-pad); border-radius: 0.22em"],
       ["code:not(pre *)", "color: var(--cf-code)"],
-      ["blockquote", "border-inline-start: 3px solid var(--cf-quote); background: var(--cf-quote-fill); padding: 0.4em 0.85em; border-radius: 0.35em"],
+      ["blockquote", "border-inline-start: 3px solid var(--cf-quote); background: var(--cf-quote-fill); padding: 0.4em 0.85em; border-radius: 0.35em" + (t3 ? "; color: var(--foreground, inherit)" : "")],
       ["ul > li::marker", "color: var(--cf-bullet)"],
-      ["ol > li::marker", "color: var(--cf-quote)"],
+      ["ol > li::marker", "color: var(--cf-quote); font-weight: 600"],
       ["th", "color: var(--cf-heading); background: var(--cf-table-fill)"],
     ];
     const formatted = rules.map(([selector, properties]) => {
@@ -155,7 +165,9 @@ const ColorFocus = (() => {
     const inlineWeights = weights.flatMap(weight => [
       `[style*="font-weight:${weight}" i]`, `[style*="font-weight: ${weight}" i]`,
     ]);
-    const bold = ':is(strong, b, [data-streamdown="strong"], .font-semibold, .font-bold, .font-extrabold, ' + inlineWeights.join(", ") + ")";
+    const explicitBold = ':is(strong, b, [data-streamdown="strong"])';
+    const styledBold = ':is(.font-semibold, .font-bold, .font-extrabold, ' + inlineWeights.join(", ") + "):not(h1, h2, h3, h4, h5, h6, th)";
+    const bold = ":is(" + explicitBold + ", " + styledBold + ")";
     const excluded = ':where(pre, .chat-markdown-codeblock, button, [role="button"], [role="toolbar"], [data-message-role="user"], svg)';
     const prose = ":not(" + excluded + ", " + excluded + " *)";
     const colored = boldRoot + " " + bold + prose;

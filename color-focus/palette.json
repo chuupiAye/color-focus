@@ -6,18 +6,18 @@
     "focus": "#FFD166",
     "heading": "#7CC4FF",
     "note": "#C4B5FD",
-    "subheading": "#6EE7B7",
+    "subheading": "#FF94C2",
     "code": "#5EEAD4",
-    "quote": "#FBBF24",
-    "bullet": "#7CC4FF"
+    "quote": "#FF85B8",
+    "bullet": "#F9A8D4"
   },
   "light": {
     "focus": "#92400E",
     "heading": "#1D4ED8",
     "note": "#6D28D9",
-    "subheading": "#0F766E",
+    "subheading": "#BE185D",
     "code": "#0F766E",
-    "quote": "#D97706",
-    "bullet": "#2563EB"
+    "quote": "#C81E68",
+    "bullet": "#C81E68"
   }
 }

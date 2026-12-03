@@ -137,7 +137,7 @@ textarea { width: 100%; resize: vertical; color: inherit; background: var(--card
   </main>
 </template>
 <div id="mount"></div>
-<script type="application/json" id="initial-profile">{"version":1,"highlight":"soft","markers":true,"dark":{"focus":"#FFD166","heading":"#7CC4FF","note":"#C4B5FD","subheading":"#6EE7B7","code":"#5EEAD4","quote":"#FBBF24","bullet":"#7CC4FF"},"light":{"focus":"#92400E","heading":"#1D4ED8","note":"#6D28D9","subheading":"#0F766E","code":"#0F766E","quote":"#D97706","bullet":"#2563EB"}}</script>
+<script type="application/json" id="initial-profile">{"version":1,"highlight":"soft","markers":true,"dark":{"focus":"#FFD166","heading":"#7CC4FF","note":"#C4B5FD","subheading":"#FF94C2","code":"#5EEAD4","quote":"#FF85B8","bullet":"#F9A8D4"},"light":{"focus":"#92400E","heading":"#1D4ED8","note":"#6D28D9","subheading":"#BE185D","code":"#0F766E","quote":"#C81E68","bullet":"#C81E68"}}</script>
 <script type="application/json" id="skill-document">"---\nname: color-focus\ndescription: 按用户的 Color Focus 配色偏好排版 Agent 回复。适用于启用彩色阅读、区分长回复重点、预设或调整阅读颜色，以及把这套偏好带到其他 Agent 时。\n---\n\n# Color Focus 彩色阅读\n\n启用时读取同目录的 [palette.json](palette.json)。这份文件保存深浅两套色值、重点底色强度和普通聊天的标记开关。在本次对话的后续回复里沿用这套偏好。用户临时指定的格式或配色优先。\n\n## 写回复\n\n- 短问题直接回答。长回复先给结论，每段聚焦一件事。挑出读者回来扫一眼时需要找到的词再加粗。步骤有先后才编号。\n- 在配好主题的聊天框中，直接用 `**短语或整句**` 或 `__短语或整句__` 加粗。Agent 主动加粗的文字自动使用「Agent 加粗」色，包括标题、列表、链接和引用里的粗体。主标题用一级或二级标题，小标题用三级标题，补充用斜体，文件名和命令用行内代码。\n- 生成能控制样式的 HTML 时，把正文放在 `class=\"color-focus\"` 的容器内并应用当前配色。普通粗体用 `\u003cstrong>`，显式的重点高亮可用 `\u003cmark>`。普通聊天或显示能力未知时，若 `markers` 开启，在主动加粗的文字前紧贴一个接近加粗色的标记，如 `🟡 **先保存草稿**`。相邻的重点可以共用一个标记。关闭标记后保留原生加粗。\n- 接口数据、代码、逐字引用和用户要求原样复制的交付物保留原格式。颜色用于读者需要的导航。\n\n## 设置与携带\n\n用户给出色号时采用原值。只指定一个模式就只更新该模式。只给颜色名称时，分别为深色和浅色背景选同色系的可读色值。临时要求只用于当前回复，要求预设或“以后都这样”时更新 `palette.json`。深浅两组内的 `focus` 代表重点，`note` 代表补充，可选的 `bold` 代表 Agent 加粗。省略 `bold` 时随该模式的 `focus` 一起变化。`highlight` 可选 `none`、`soft`、`vivid`。\n\n用浏览器打开 [configure.html](configure.html) 可选预设、点选色块、切换深浅预览、复制提示词或下载带当前配置的 Skill 包。「配色文件与样式 → 保存到本机 Skill」可将选择写回安装目录。在只支持下载的浏览器中，用导出的 `palette.json` 替换本目录的同名文件。已有的配色文件可以导入继续编辑。\n\n在有 Node.js 的环境中，可从 Skill 目录运行下面的命令。日常排版只需阅读本文件和配色文件。\n\n- `node scripts/render.cjs prompt` 输出可直接粘贴的提示词。没有命令执行能力的 Agent 可把当前色值和上面的排版要求写成独立提示词。\n- `node scripts/render.cjs css` 输出用于 `.color-focus` 容器的样式。容器默认跟随系统，也支持 `data-appearance=\"light\"` 或 `\"dark\"`。\n- `node scripts/render.cjs t3-css` 输出针对 T3 对话正文的样式。当用户要求同步 T3 时，读取当前主题，替换这段带起止标记的样式或在旧主题的 CSS 末尾追加，再通过主题接口应用。保留主题内其他样式。\n- 给已有自定义主题单独补加粗色时，可用 `node scripts/render.cjs t3-bold-css` 生成加粗样式。已使用完整 Color Focus 样式的主题通过上一条命令整体更新。\n- 手动或通过 Agent 编辑 `palette.json` 后，运行 `node scripts/render.cjs sync` 将同目录配色器的启动值和 [prompt.txt](prompt.txt) 更新为这套配置。\n"</script>
 <script id="core">"use strict";
 
@@ -158,6 +158,16 @@ const ColorFocus = (() => {
       label: "暖金",
       dark: { focus: "#FFD166", heading: "#7CC4FF", note: "#C4B5FD", subheading: "#6EE7B7", code: "#5EEAD4", quote: "#FBBF24", bullet: "#7CC4FF" },
       light: { focus: "#92400E", heading: "#1D4ED8", note: "#6D28D9", subheading: "#0F766E", code: "#0F766E", quote: "#D97706", bullet: "#2563EB" },
+      highlight: "soft",
+    },
+    blush: {
+      label: "粉金",
+      dot: {
+        dark: "linear-gradient(135deg, #FF94C2 50%, #FFD166 50%)",
+        light: "linear-gradient(135deg, #BE185D 50%, #92400E 50%)",
+      },
+      dark: { focus: "#FFD166", heading: "#7CC4FF", note: "#C4B5FD", subheading: "#FF94C2", code: "#5EEAD4", quote: "#FF85B8", bullet: "#F9A8D4" },
+      light: { focus: "#92400E", heading: "#1D4ED8", note: "#6D28D9", subheading: "#BE185D", code: "#0F766E", quote: "#C81E68", bullet: "#C81E68" },
       highlight: "soft",
     },
     sea: {
@@ -282,9 +292,9 @@ const ColorFocus = (() => {
       [":is(h4, h5, h6, em):not(pre *)", "color: var(--cf-note)"],
       ["mark:not(pre *)", "color: var(--cf-focus); background: var(--cf-focus-fill); padding: var(--cf-focus-pad); border-radius: 0.22em"],
       ["code:not(pre *)", "color: var(--cf-code)"],
-      ["blockquote", "border-inline-start: 3px solid var(--cf-quote); background: var(--cf-quote-fill); padding: 0.4em 0.85em; border-radius: 0.35em"],
+      ["blockquote", "border-inline-start: 3px solid var(--cf-quote); background: var(--cf-quote-fill); padding: 0.4em 0.85em; border-radius: 0.35em" + (t3 ? "; color: var(--foreground, inherit)" : "")],
       ["ul > li::marker", "color: var(--cf-bullet)"],
-      ["ol > li::marker", "color: var(--cf-quote)"],
+      ["ol > li::marker", "color: var(--cf-quote); font-weight: 600"],
       ["th", "color: var(--cf-heading); background: var(--cf-table-fill)"],
     ];
     const formatted = rules.map(([selector, properties]) => {
@@ -296,7 +306,9 @@ const ColorFocus = (() => {
     const inlineWeights = weights.flatMap(weight => [
       `[style*="font-weight:${weight}" i]`, `[style*="font-weight: ${weight}" i]`,
     ]);
-    const bold = ':is(strong, b, [data-streamdown="strong"], .font-semibold, .font-bold, .font-extrabold, ' + inlineWeights.join(", ") + ")";
+    const explicitBold = ':is(strong, b, [data-streamdown="strong"])';
+    const styledBold = ':is(.font-semibold, .font-bold, .font-extrabold, ' + inlineWeights.join(", ") + "):not(h1, h2, h3, h4, h5, h6, th)";
+    const bold = ":is(" + explicitBold + ", " + styledBold + ")";
     const excluded = ':where(pre, .chat-markdown-codeblock, button, [role="button"], [role="toolbar"], [data-message-role="user"], svg)';
     const prose = ":not(" + excluded + ", " + excluded + " *)";
     const colored = boldRoot + " " + bold + prose;
@@ -403,7 +415,7 @@ function updatePreview() {
     const key = button.dataset.preset;
     const match = JSON.stringify(profile) === JSON.stringify(ColorFocus.preset(key, profile.markers));
     button.setAttribute("aria-pressed", String(match));
-    button.style.setProperty("--dot", ColorFocus.presets[key][mode].focus);
+    button.style.setProperty("--dot", ColorFocus.presets[key].dot?.[mode] ?? ColorFocus.presets[key][mode].focus);
   }
 }
 function refresh() {
