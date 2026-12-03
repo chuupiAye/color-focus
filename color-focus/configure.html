@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Focus 阅读配色器</title>
+<style id="editor-style">
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--foreground, CanvasText); font: 15px/1.5 var(--font-sans, "DM Sans", "PingFang SC", "Microsoft YaHei", sans-serif); }
+main { max-width: 740px; margin: 12px auto; --line: var(--border, color-mix(in srgb, CanvasText 22%, transparent)); --wash: var(--secondary, color-mix(in srgb, CanvasText 7%, Canvas)); --sub: var(--muted-foreground, color-mix(in srgb, CanvasText 74%, Canvas)); }
+button, input, select, textarea { font: inherit; }
+button, select, summary, input[type=color], input[type=checkbox] { cursor: pointer; }
+button, select { color: inherit; }
+button, select, .color-control { border: 1px solid var(--line); border-radius: 8px; background: transparent; }
+button { padding: 7px 13px; }
+button:hover, summary:hover { background: var(--wash); }
+:focus-visible { outline: 2px solid var(--ring, #5991e5); outline-offset: 2px; }
+header, .sample-bar, .row, .actions, .settings, .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+header, .sample-bar, .settings { justify-content: space-between; }
+header { margin-bottom: 12px; gap: 9px 16px; }
+h1 { font-size: 1.29rem; line-height: 1.35; margin: 0; letter-spacing: -.025em; }
+.preset-bar button[aria-pressed=true], .switch button[aria-pressed=true] { color: var(--foreground, CanvasText); background: var(--wash); box-shadow: inset 0 0 0 1px currentColor; }
+.preset-bar button { display: inline-flex; align-items: center; gap: 7px; }
+.dot { width: .72em; height: .72em; border-radius: 50%; background: var(--dot); box-shadow: inset 0 0 0 1px #0002; }
+.sample-bar { margin-bottom: 7px; }
+.switch { display: inline-flex; gap: 3px; }
+.switch button { padding: 5px 10px; font-size: .88rem; }
+.sample-bar label { display: inline-flex; align-items: center; gap: 7px; color: var(--sub); font-size: .86rem; }
+select { padding: 4px 6px; background-color: var(--card, Canvas); }
+.sample { padding: 16px 19px; border: 1px solid var(--line); border-radius: var(--radius, 11px); }
+.sample[data-appearance=dark] { color: #f5f5f5; background: #17191e; color-scheme: dark; }
+.sample[data-appearance=light] { color: #27272a; background: #fffdf9; color-scheme: light; }
+.sample h2 { margin: 0 0 7px; font-size: 1.2rem; line-height: 1.35; }
+.sample h3 { margin: 8px 0 1px; font-size: 1rem; }
+.sample p, .sample ul, .sample ol { margin: 4px 0; }
+.sample ul, .sample ol { padding-inline-start: 1.6em; }
+.sample ul { list-style-type: disc; }
+.sample ol { list-style-type: decimal; }
+.sample code, .color-control input[type=text] { font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, monospace); }
+.sample blockquote { margin: 7px 0 0; font-size: .93rem; }
+.edit-area { margin: 13px 0 10px; }
+.color-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 12px; }
+.color-row { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.color-row > label, summary, .settings { font-size: .9rem; }
+.color-control { display: flex; align-items: center; gap: 4px; padding: 2px 5px; background-color: var(--card, Canvas); }
+.color-control input[type=color] { width: 25px; height: 27px; padding: 2px 0; border: 0; background: transparent; }
+.color-control input[type=color]::-webkit-color-swatch-wrapper { padding: 1px; }
+.color-control input[type=color]::-webkit-color-swatch { border: 1px solid #80808060; border-radius: 4px; }
+.color-control input[type=text] { border: 0; width: 7.25ch; padding: 2px 0; font-size: .83rem; color: inherit; background: transparent; }
+input[aria-invalid=true] { outline: 2px solid var(--destructive, #b63d55); }
+.edit-area details, .settings { margin-top: 9px; }
+summary { color: var(--sub); width: fit-content; border-radius: 4px; }
+details[open] summary { margin-bottom: 7px; }
+.settings { border-top: 1px solid var(--line); padding-top: 10px; gap: 8px 15px; }
+.settings label { display: inline-flex; align-items: center; gap: 7px; }
+input[type=checkbox] { width: 16px; height: 16px; }
+.actions { margin: 13px 0 8px; }
+button.primary { color: var(--primary-foreground, Canvas); background: var(--primary, CanvasText); border-color: var(--primary, CanvasText); font-weight: 650; }
+.more .row { margin-top: 4px; }
+.more button { padding: 4px 9px; }
+#status { margin: 6px 0 0; color: var(--sub); font-size: .88rem; }
+#status:empty { display: none; }
+textarea { width: 100%; resize: vertical; color: inherit; background: var(--card, Canvas); border: 1px solid var(--line); padding: 8px; border-radius: 6px; }
+[hidden] { display: none !important; }
+@media (max-width: 580px) {
+  .color-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .color-row { flex-wrap: wrap; justify-content: flex-start; column-gap: 6px; }
+}
+@media (max-width: 410px) {
+  main { margin: 6px auto; }
+  .sample-bar { gap: 6px; }
+  .preset-bar button { padding: 5px 9px; }
+  .color-grid { column-gap: 8px; }
+  .sample { padding: 13px; }
+}
+</style>
+</head>
+<body>
+<template id="layout">
+  <main>
+    <header>
+      <h1>阅读配色</h1>
+      <div class="preset-bar" role="group" aria-label="整套配色预设" id="presets"></div>
+    </header>
+    <section aria-label="阅读效果预览">
+      <div class="sample-bar">
+        <div class="switch" role="group" aria-label="编辑和预览的底色">
+          <button type="button" data-mode="dark">深色</button>
+          <button type="button" data-mode="light">浅色</button>
+        </div>
+        <label>预览 <select id="view"><option value="theme">主题配色</option><option value="markdown">普通聊天</option></select></label>
+      </div>
+      <article class="sample color-focus" id="sample">
+        <div id="styled-sample">
+          <h2>准备明天的分享</h2>
+          <p>先写下<strong>最想让听众记住的一句话</strong>。</p>
+          <h3>从这里开始</h3>
+          <ol><li>打开 <code>提纲.md</code>，把这句话放在第一行。</li></ol>
+          <ul><li>在下面加一个你亲身经历的例子。</li></ul>
+          <blockquote><em>补充</em>　标题可以等提纲写完再定。</blockquote>
+        </div>
+        <div id="plain-sample" hidden>
+          <h2>准备明天的分享</h2>
+          <p><b id="plain-focus"></b>　先写下最想让听众记住的一句话。</p>
+          <p>1. 打开 <code>提纲.md</code>，把这句话放在第一行。</p>
+          <p><b id="plain-note"></b>　标题可以等提纲写完再定。</p>
+        </div>
+      </article>
+    </section>
+    <div class="edit-area">
+      <div class="color-grid" id="main-colors"></div>
+      <details id="detail-colors"><summary>更多文字元素</summary><div class="color-grid" id="other-colors"></div></details>
+      <div class="settings">
+        <label>重点底色 <select id="highlight"><option value="none">无</option><option value="soft">柔和</option><option value="vivid">荧光</option></select></label>
+        <label><input type="checkbox" id="markers"> 普通聊天使用彩色标记</label>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="copy-prompt">复制提示词</button>
+      <button type="button" id="pack">下载 Skill 包</button>
+    </div>
+    <details class="more"><summary>配色文件与样式</summary>
+      <div class="row">
+        <button type="button" id="save-installed">保存到本机 Skill</button>
+        <button type="button" id="import-profile">导入配色</button><input type="file" id="profile-file" accept="application/json,.json" hidden>
+        <button type="button" id="export-profile">下载配色 JSON</button>
+        <button type="button" id="export-css">下载 CSS</button>
+        <button type="button" id="export-prompt">下载提示词</button>
+      </div>
+    </details>
+    <p id="status" role="status" aria-live="polite"></p>
+    <textarea id="copy-area" aria-label="可手动复制的提示词" rows="6" readonly hidden></textarea>
+  </main>
+</template>
+<div id="mount"></div>
+<script type="application/json" id="initial-profile">{"version":1,"highlight":"soft","markers":true,"dark":{"focus":"#FFD166","heading":"#7CC4FF","note":"#C4B5FD","subheading":"#6EE7B7","code":"#5EEAD4","quote":"#FBBF24","bullet":"#7CC4FF"},"light":{"focus":"#92400E","heading":"#1D4ED8","note":"#6D28D9","subheading":"#0F766E","code":"#0F766E","quote":"#D97706","bullet":"#2563EB"}}</script>
+<script type="application/json" id="skill-document">"---\nname: color-focus\ndescription: 按用户的 Color Focus 配色偏好排版 Agent 回复。适用于启用彩色阅读、区分长回复重点、预设或调整阅读颜色，以及把这套偏好带到其他 Agent 时。\n---\n\n# Color Focus 彩色阅读\n\n启用时读取同目录的 [palette.json](palette.json)。这份文件保存深浅两套色值、重点底色强度和普通聊天的标记开关。在本次对话的后续回复里沿用这套偏好。用户临时指定的格式或配色优先。\n\n## 写回复\n\n- 短问题直接回答。长回复先给结论，每段聚焦一件事。挑出读者回来扫一眼时需要找到的词再加粗。步骤有先后才编号。\n- 在已经配好主题的聊天框中，用原生 Markdown 表达层级。主标题用一级或二级标题，小标题用三级标题，重点用加粗，补充用斜体，文件名和命令用行内代码。\n- 生成能控制样式的 HTML 时，把正文放在 `class=\"color-focus\"` 的容器内并应用当前配色。普通聊天或显示能力未知时，保留短段和文字标签。若 `markers` 开启，可在有必要的段落前加与重点、补充色接近的单个彩色符号，如「🟡 重点」「🟣 补充」。关闭后用「重点」「补充」。纯文本也应读得懂。\n- 接口数据、代码、逐字引用和用户要求原样复制的交付物保留原格式。颜色用于读者需要的导航。\n\n## 设置与携带\n\n用户给出色号时采用原值。只指定一个模式就只更新该模式。只给颜色名称时，分别为深色和浅色背景选同色系的可读色值。临时要求只用于当前回复，要求预设或“以后都这样”时更新 `palette.json`。在该文件里 `focus` 代表重点，`note` 代表补充，`highlight` 可选 `none`、`soft`、`vivid`。\n\n用浏览器打开 [configure.html](configure.html) 可选预设、点选色块、切换深浅预览、复制提示词或下载带当前配置的 Skill 包。「配色文件与样式 → 保存到本机 Skill」可将选择写回安装目录。在只支持下载的浏览器中，用导出的 `palette.json` 替换本目录的同名文件。已有的配色文件可以导入继续编辑。\n\n在有 Node.js 的环境中，可从 Skill 目录运行下面的命令。日常排版只需阅读本文件和配色文件。\n\n- `node scripts/render.cjs prompt` 输出可直接粘贴的提示词。没有命令执行能力的 Agent 可把当前色值和上面的排版要求写成独立提示词。\n- `node scripts/render.cjs css` 输出用于 `.color-focus` 容器的样式。容器默认跟随系统，也支持 `data-appearance=\"light\"` 或 `\"dark\"`。\n- `node scripts/render.cjs t3-css` 输出针对 T3 对话正文的样式。当用户要求同步 T3 时，读取当前主题，替换这段带起止标记的样式或在旧主题的 CSS 末尾追加，再通过主题接口应用。保留主题内其他样式。\n- 手动或通过 Agent 编辑 `palette.json` 后，运行 `node scripts/render.cjs sync` 将同目录配色器的启动值和 [prompt.txt](prompt.txt) 更新为这套配置。\n"</script>
+<script id="core">"use strict";
+
+// Shared by the offline editor and the optional Node command.
+const ColorFocus = (() => {
+  const roles = {
+    focus: "重点",
+    heading: "主标题",
+    note: "补充",
+    subheading: "小标题",
+    code: "行内代码",
+    quote: "引用与序号",
+    bullet: "列表圆点",
+  };
+  const presets = {
+    warm: {
+      label: "暖金",
+      dark: { focus: "#FFD166", heading: "#7CC4FF", note: "#C4B5FD", subheading: "#6EE7B7", code: "#5EEAD4", quote: "#FBBF24", bullet: "#7CC4FF" },
+      light: { focus: "#92400E", heading: "#1D4ED8", note: "#6D28D9", subheading: "#0F766E", code: "#0F766E", quote: "#D97706", bullet: "#2563EB" },
+      highlight: "soft",
+    },
+    sea: {
+      label: "海盐",
+      dark: { focus: "#72DFCE", heading: "#A7C9FF", note: "#BEB5E9", subheading: "#9AE4B4", code: "#9EDDF1", quote: "#A7C9FF", bullet: "#72DFCE" },
+      light: { focus: "#006960", heading: "#2355A0", note: "#684D89", subheading: "#236840", code: "#065E79", quote: "#365CAA", bullet: "#147569" },
+      highlight: "none",
+    },
+    berry: {
+      label: "莓紫",
+      dark: { focus: "#FFACD2", heading: "#D3B8FF", note: "#A6D7E4", subheading: "#E8B4EC", code: "#9DE3C5", quote: "#E6B9CF", bullet: "#C4B6EB" },
+      light: { focus: "#992260", heading: "#654297", note: "#326577", subheading: "#7C397E", code: "#186851", quote: "#8B4168", bullet: "#684895" },
+      highlight: "soft",
+    },
+  };
+  const highlights = { none: "无底色", soft: "淡底色", vivid: "荧光底色" };
+
+  function hex(value) {
+    if (typeof value !== "string") return null;
+    const raw = value.trim().replace(/^#/, "");
+    if (!/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(raw)) return null;
+    const expanded = raw.length === 3 ? [...raw].map(char => char + char).join("") : raw;
+    return "#" + expanded.toUpperCase();
+  }
+
+  function validate(input) {
+    if (input?.version !== 1) throw new Error("请选择 Color Focus 第 1 版的配色文件。");
+    if (!Object.hasOwn(highlights, input.highlight) || typeof input.markers !== "boolean") {
+      throw new Error("请检查配色文件里的重点底色和聊天标记设置。");
+    }
+    const profile = { version: 1, highlight: input.highlight, markers: input.markers };
+    for (const mode of ["dark", "light"]) {
+      profile[mode] = {};
+      for (const [role, label] of Object.entries(roles)) {
+        const value = hex(input[mode]?.[role]);
+        if (!value) throw new Error((mode === "dark" ? "深色" : "浅色") + "模式的「" + label + "」缺少有效色号。");
+        profile[mode][role] = value;
+      }
+    }
+    return profile;
+  }
+
+  function preset(key, markers = true) {
+    return validate({ version: 1, markers, ...presets[key] });
+  }
+
+  function rgb(color) {
+    return [1, 3, 5].map(offset => parseInt(color.slice(offset, offset + 2), 16));
+  }
+
+  function marker(color) {
+    const [r, g, b] = rgb(color);
+    const top = Math.max(r, g, b);
+    const low = Math.min(r, g, b);
+    const delta = top - low;
+    if (delta < 23) return top < 112 ? "⚫" : "⚪";
+    let hue;
+    if (r === top) hue = (g - b) / delta;
+    else if (g === top) hue = (b - r) / delta + 2;
+    else hue = (r - g) / delta + 4;
+    const angle = (hue * 60 + 360) % 360;
+    const bands = [[15, "🔴"], [36, "🟠"], [67, "🟡"], [176, "🟢"], [251, "🔵"], [298, "🟣"], [346, "🩷"], [360, "🔴"]];
+    return bands.find(([end]) => angle < end)[1];
+  }
+
+  function label(profile, role) {
+    return (profile.markers ? marker(profile.dark[role]) + " " : "") + roles[role];
+  }
+
+  function prompt(profile) {
+    const colors = Object.entries(roles)
+      .map(([role, name]) => name + " " + profile.dark[role] + " / " + profile.light[role])
+      .join("，");
+    return [
+      "请在接下来的回复里沿用我的 Color Focus 阅读偏好。",
+      "短问题直接回答。长回复把结论放在前面，每段说一件事，只加粗最值得回看的短语。有先后顺序的步骤用编号。",
+      "在配好主题的聊天里用原生 Markdown。用标题分层、粗体标重点、斜体写补充、行内代码标文件名或命令。生成能设置样式的内容时，按下面的深色 / 浅色配对着色，正文沿用界面原色。",
+      colors + "。重点用" + highlights[profile.highlight] + "，主标题色也用于表头。",
+      "在普通 Markdown 或显示能力未知的聊天里，用短段和文字标签来组织内容，需要突出时写「" + label(profile, "focus") + "」或「" + label(profile, "note") + "」。" + (profile.markers ? "彩色标记只出现在需要停一下的地方。" : "这里用纯文字标签。") + "把 HTML 标签、ANSI 转义码和色号留在样式设置里。",
+      "我要求纯文本、代码、JSON、逐字引用等格式时，交付内容严格按指定格式。我临时指定配色或排版时，优先采用当次要求。",
+    ].join("\n\n") + "\n";
+  }
+
+  function variables(profile, mode) {
+    const colors = profile[mode];
+    const rgba = (color, opacity) => "rgba(" + [...rgb(color), opacity].join(", ") + ")";
+    const alpha = { none: 0, soft: mode === "dark" ? 0.12 : 0.14, vivid: mode === "dark" ? 0.29 : 0.23 };
+    const declarations = Object.keys(roles).map(role => "  --cf-" + role + ": " + colors[role] + ";");
+    declarations.push(
+      "  --cf-focus-fill: " + rgba(colors.focus, alpha[profile.highlight]) + ";",
+      "  --cf-quote-fill: " + rgba(colors.quote, 0.08) + ";",
+      "  --cf-table-fill: " + rgba(colors.heading, 0.08) + ";",
+      "  --cf-focus-pad: " + (profile.highlight === "none" ? "0" : "0.04em 0.25em") + ";"
+    );
+    return declarations.join("\n");
+  }
+
+  function css(profile, t3 = false) {
+    const light = variables(profile, "light");
+    const dark = variables(profile, "dark");
+    const palette = t3
+      ? `:root:not(.dark) .chat-markdown {\n${light}\n}\n.dark .chat-markdown {\n${dark}\n}`
+      : `.color-focus {\n${light}\n}\n@media (prefers-color-scheme: dark) {\n  .color-focus:not([data-appearance="light"]) {\n${dark}\n  }\n}\n.color-focus[data-appearance="dark"] {\n${dark}\n}`;
+    const root = t3 ? ":is(.dark, :root:not(.dark)) .chat-markdown" : ".color-focus";
+    const important = t3 ? " !important" : "";
+    const rules = [
+      [":is(h1, h2)", "color: var(--cf-heading)"],
+      ["h3", "color: var(--cf-subheading)"],
+      [":is(h4, h5, h6, em):not(pre *)", "color: var(--cf-note)"],
+      [":is(strong, b):not(pre *)", "color: var(--cf-focus); background: var(--cf-focus-fill); padding: var(--cf-focus-pad); border-radius: 0.22em; font-weight: 650"],
+      ["code:not(pre *)", "color: var(--cf-code)"],
+      ["blockquote", "border-inline-start: 3px solid var(--cf-quote); background: var(--cf-quote-fill); padding: 0.4em 0.85em; border-radius: 0.35em"],
+      ["ul > li::marker", "color: var(--cf-bullet)"],
+      ["ol > li::marker", "color: var(--cf-quote)"],
+      ["th", "color: var(--cf-heading); background: var(--cf-table-fill)"],
+      [":is(h1, h2, h3, h4, h5, h6, a) :is(strong, b)", "color: inherit; background: transparent; padding: 0"],
+      [":is(strong, b):has(> code:only-child)", "color: inherit; background: transparent; padding: 0"],
+    ];
+    const formatted = rules.map(([selector, properties]) => {
+      const values = properties.split("; ").map(value => "  " + value + important + ";").join("\n");
+      return root + " " + selector + " {\n" + values + "\n}";
+    });
+    return "/* color-focus:start */\n" + [palette, ...formatted].join("\n") + "\n/* color-focus:end */\n";
+  }
+  function withProfile(editor, profile) {
+    const section = /(<script type="application\/json" id="initial-profile">)[\s\S]*?(<\/script>)/;
+    if (!section.test(editor)) throw new Error("配色器缺少启动配色字段。");
+    return editor.replace(section, (_, start, end) => start + JSON.stringify(profile) + end);
+  }
+  return { roles, presets, highlights, hex, validate, preset, label, prompt, css, withProfile };
+})();
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = ColorFocus;
+  if (typeof require === "function" && require.main === module) {
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const root = path.resolve(__dirname, "..");
+    function writeChanged(name, content) {
+      const target = path.join(root, name);
+      if (fs.readFileSync(target, "utf8") === content) return;
+      const temp = target + "." + require("node:crypto").randomUUID() + ".tmp";
+      try {
+        fs.writeFileSync(temp, content, { flag: "wx" });
+        fs.renameSync(temp, target);
+      } finally {
+        fs.rmSync(temp, { force: true });
+      }
+    }
+    try {
+      const action = process.argv[2];
+      const profile = ColorFocus.validate(JSON.parse(fs.readFileSync(path.join(root, "palette.json"), "utf8")));
+      if (action === "sync") {
+        const editor = fs.readFileSync(path.join(root, "configure.html"), "utf8");
+        writeChanged("configure.html", ColorFocus.withProfile(editor, profile));
+        writeChanged("prompt.txt", ColorFocus.prompt(profile));
+      } else if (action === "prompt") {
+        process.stdout.write(ColorFocus.prompt(profile));
+      } else if (action === "css" || action === "t3-css") {
+        process.stdout.write(ColorFocus.css(profile, action === "t3-css"));
+      } else {
+        throw new Error("用法：node scripts/render.cjs prompt | css | t3-css | sync");
+      }
+    } catch (error) {
+      process.stderr.write(error.message + "\n");
+      process.exitCode = 1;
+    }
+  }
+}
+</script>
+<script id="editor-script">
+"use strict";
+const byId = id => document.getElementById(id);
+const profileSource = byId("initial-profile").textContent;
+const initialProfile = ColorFocus.validate(JSON.parse(profileSource));
+const sourceVersion = JSON.stringify(initialProfile);
+const storageKey = "color-focus-1:" + location.pathname;
+let profile = initialProfile;
+let mode = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+try {
+  const draft = JSON.parse(localStorage.getItem(storageKey));
+  if (draft?.base === sourceVersion) {
+    profile = ColorFocus.validate(draft.profile);
+    if (["dark", "light"].includes(draft.mode)) mode = draft.mode;
+  }
+} catch { /* Storage is optional in embedded or local-file views. */ }
+byId("mount").append(byId("layout").content.cloneNode(true));
+const previewStyle = document.createElement("style");
+document.head.append(previewStyle);
+const controls = new Map();
+
+function status(message) { byId("status").textContent = message; }
+function remember() {
+  try { localStorage.setItem(storageKey, JSON.stringify({ base: sourceVersion, profile, mode })); } catch { /* Export still works. */ }
+}
+function updatePreview() {
+  const styled = byId("view").value === "theme";
+  const sample = byId("sample");
+  sample.dataset.appearance = mode;
+  sample.classList.toggle("color-focus", styled);
+  byId("styled-sample").hidden = !styled;
+  byId("plain-sample").hidden = styled;
+  byId("plain-focus").textContent = ColorFocus.label(profile, "focus");
+  byId("plain-note").textContent = ColorFocus.label(profile, "note");
+  previewStyle.textContent = ColorFocus.css(profile);
+  for (const button of byId("presets").children) {
+    const key = button.dataset.preset;
+    const match = JSON.stringify(profile) === JSON.stringify(ColorFocus.preset(key, profile.markers));
+    button.setAttribute("aria-pressed", String(match));
+    button.style.setProperty("--dot", ColorFocus.presets[key][mode].focus);
+  }
+}
+function refresh() {
+  for (const [role, pair] of controls) {
+    const color = profile[mode][role];
+    pair.hex.value = color;
+    pair.hex.setCustomValidity("");
+    pair.hex.removeAttribute("aria-invalid");
+    pair.swatch.value = color;
+  }
+  for (const button of document.querySelectorAll("[data-mode]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+  }
+  byId("markers").checked = profile.markers;
+  byId("highlight").value = profile.highlight;
+  updatePreview();
+}
+function edited() {
+  byId("copy-area").hidden = true;
+  status("");
+  updatePreview();
+  remember();
+}
+function addColor(role, target) {
+  const row = document.createElement("div");
+  row.className = "color-row";
+  const caption = document.createElement("label");
+  caption.textContent = ColorFocus.roles[role];
+  caption.htmlFor = "hex-" + role;
+  const fields = document.createElement("div");
+  fields.className = "color-control";
+  const swatch = document.createElement("input");
+  swatch.type = "color";
+  swatch.id = "pick-" + role;
+  swatch.setAttribute("aria-label", caption.textContent + "选色器");
+  const hex = document.createElement("input");
+  hex.type = "text";
+  hex.id = caption.htmlFor;
+  hex.maxLength = 7;
+  hex.spellcheck = false;
+  hex.autocomplete = "off";
+  hex.setAttribute("aria-label", caption.textContent + "色号");
+  function commit(value) {
+    profile[mode][role] = value;
+    swatch.value = value;
+    hex.setCustomValidity("");
+    hex.removeAttribute("aria-invalid");
+    edited();
+  }
+  swatch.addEventListener("input", () => { hex.value = ColorFocus.hex(swatch.value); commit(hex.value); });
+  hex.addEventListener("input", () => {
+    const value = ColorFocus.hex(hex.value);
+    hex.setCustomValidity(value ? "" : "请输入三位或六位十六进制色号，如 #FF92BC。");
+    if (value) { commit(value); } else { hex.setAttribute("aria-invalid", "true"); }
+  });
+  hex.addEventListener("change", () => {
+    const value = ColorFocus.hex(hex.value);
+    if (value) hex.value = value;
+    else hex.reportValidity();
+  });
+  fields.append(swatch, hex);
+  row.append(caption, fields);
+  byId(target).append(row);
+  controls.set(role, { hex, swatch });
+}
+
+for (const [key, data] of Object.entries(ColorFocus.presets)) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.preset = key;
+  const dot = document.createElement("span");
+  dot.className = "dot";
+  dot.setAttribute("aria-hidden", "true");
+  button.append(dot, document.createTextNode(data.label));
+  button.addEventListener("click", () => {
+    profile = ColorFocus.preset(key, profile.markers); refresh(); edited();
+  });
+  byId("presets").append(button);
+}
+for (const [index, role] of Object.keys(ColorFocus.roles).entries()) {
+  addColor(role, index < 3 ? "main-colors" : "other-colors");
+}
+for (const button of document.querySelectorAll("[data-mode]")) {
+  button.addEventListener("click", () => { mode = button.dataset.mode; refresh(); remember(); });
+}
+byId("highlight").addEventListener("change", event => { profile.highlight = event.target.value; edited(); });
+byId("markers").addEventListener("change", event => { profile.markers = event.target.checked; edited(); });
+byId("view").addEventListener("change", updatePreview);
+function ready() {
+  for (const { hex } of controls.values()) {
+    if (!hex.validity.valid) {
+      const details = hex.closest("details");
+      if (details) details.open = true;
+      hex.reportValidity();
+      return false;
+    }
+  }
+  return true;
+}
+function saveFile(name, content, type) {
+  const blob = content instanceof Blob ? content : new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+byId("copy-prompt").addEventListener("click", async () => {
+  if (!ready()) return;
+  const value = ColorFocus.prompt(profile);
+  try {
+    await navigator.clipboard.writeText(value);
+    status("已复制。可以粘贴到其他 Agent 的对话开头或自定义指令。");
+  } catch {
+    const box = byId("copy-area");
+    box.value = value; box.hidden = false; box.focus(); box.select();
+    try {
+      if (document.execCommand("copy")) { box.hidden = true; status("提示词已复制。"); return; }
+    } catch { /* Keep the text selected for manual copying. */ }
+    status("提示词已选中，可以手动复制。");
+  }
+});
+byId("export-profile").addEventListener("click", () => {
+  if (ready()) saveFile("palette.json", JSON.stringify(profile, null, 2) + "\n", "application/json");
+});
+byId("export-css").addEventListener("click", () => {
+  if (ready()) { saveFile("color-focus.css", ColorFocus.css(profile), "text/css"); status("将样式用于带有 color-focus 类名的正文容器。"); }
+});
+byId("export-prompt").addEventListener("click", () => {
+  if (ready()) saveFile("color-focus-prompt.txt", ColorFocus.prompt(profile), "text/plain;charset=utf-8");
+});
+byId("save-installed").addEventListener("click", async () => {
+  if (!ready()) return;
+  const savedProfile = ColorFocus.validate(profile);
+  if (typeof window.showDirectoryPicker !== "function") {
+    saveFile("palette.json", JSON.stringify(savedProfile, null, 2) + "\n", "application/json");
+    status("请用下载的 palette.json 替换已安装 Skill 中的同名文件。");
+    return;
+  }
+  let saved = false;
+  try {
+    const dir = await window.showDirectoryPicker({ mode: "readwrite", id: "color-focus" });
+    const entry = await dir.getFileHandle("SKILL.md");
+    const instructions = await (await entry.getFile()).text();
+    if (!/^name: color-focus\s*$/m.test(instructions)) throw new Error("请选择含有 Color Focus 的 SKILL.md 的文件夹。");
+    const palette = await dir.getFileHandle("palette.json");
+    const editor = await dir.getFileHandle("configure.html");
+    const promptFile = await dir.getFileHandle("prompt.txt");
+    const currentEditor = await (await editor.getFile()).text();
+    const updatedEditor = ColorFocus.withProfile(currentEditor, savedProfile);
+    async function write(handle, text) {
+      const writable = await handle.createWritable();
+      await writable.write(text);
+      await writable.close();
+    }
+    await write(palette, JSON.stringify(savedProfile, null, 2) + "\n");
+    saved = true;
+    await write(editor, updatedEditor);
+    await write(promptFile, ColorFocus.prompt(savedProfile));
+    status("已设为这个 Skill 的默认配色。");
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    if (saved) status("默认配色已保存。配色器和提示词可用 Skill 中的 sync 命令重新生成。");
+    else if (error.name === "SecurityError" || error.name === "NotAllowedError") {
+      status("可在浏览器打开此配色器后选择 Skill 文件夹，或下载配色 JSON 替换原文件。");
+    } else status(error.name === "NotFoundError" ? "请选择解压或安装后的 color-focus 文件夹。" : error.message);
+  }
+});
+byId("import-profile").addEventListener("click", () => byId("profile-file").click());
+byId("profile-file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    profile = ColorFocus.validate(JSON.parse(await file.text()));
+    refresh(); edited(); status("已载入配色，可以继续编辑或导出。");
+  } catch (error) {
+    status(error instanceof SyntaxError ? "文件内容无法读取，请选择导出的配色 JSON。" : error.message);
+  } finally { event.target.value = ""; }
+});
+
+// Rebuild only this editor's own markup and scripts when exporting a portable copy.
+function portableEditor() {
+  const copy = document.implementation.createHTMLDocument(document.title);
+  copy.documentElement.lang = "zh-CN";
+  copy.head.prepend(document.querySelector("meta[charset]").cloneNode());
+  copy.head.append(document.querySelector("meta[name=viewport]").cloneNode(), byId("editor-style").cloneNode(true));
+  copy.body.append(byId("layout").cloneNode(true));
+  const mount = copy.createElement("div"); mount.id = "mount"; copy.body.append(mount);
+  for (const id of ["initial-profile", "skill-document", "core", "editor-script"]) {
+    const copyScript = byId(id).cloneNode(true);
+    if (id === "initial-profile") copyScript.textContent = JSON.stringify(profile);
+    copy.body.append(copyScript);
+  }
+  return "<!doctype html>\n" + copy.documentElement.outerHTML + "\n";
+}
+
+// Store the five small UTF-8 files in a ZIP without compression or external libraries.
+function storedZip(files) {
+  const encode = new TextEncoder();
+  const bodies = [], directory = [];
+  let offset = 0, directorySize = 0;
+  function header(bytes, signature) {
+    const view = new DataView(new ArrayBuffer(bytes));
+    view.setUint32(0, signature, true);
+    return view;
+  }
+  function crc32(bytes) {
+    let value = 0xFFFFFFFF;
+    for (const byte of bytes) {
+      value ^= byte;
+      for (let i = 0; i < 8; i++) value = (value >>> 1) ^ (value & 1 ? 0xEDB88320 : 0);
+    }
+    return (value ^ 0xFFFFFFFF) >>> 0;
+  }
+  for (const [path, text] of Object.entries(files)) {
+    const name = encode.encode("color-focus/" + path), data = encode.encode(text);
+    const crc = crc32(data);
+    const local = header(30, 0x04034B50);
+    const central = header(46, 0x02014B50);
+    central.setUint16(4, 20, true);
+    for (const [record, start] of [[local, 4], [central, 6]]) {
+      record.setUint16(start, 20, true);
+      record.setUint16(start + 2, 0x800, true);
+      record.setUint16(start + 8, 0x21, true); // ZIP's first representable date.
+      record.setUint32(start + 10, crc, true);
+      record.setUint32(start + 14, data.length, true);
+      record.setUint32(start + 18, data.length, true);
+      record.setUint16(start + 22, name.length, true);
+    }
+    central.setUint32(42, offset, true);
+    bodies.push(local.buffer, name, data);
+    directory.push(central.buffer, name);
+    offset += local.byteLength + name.length + data.length;
+    directorySize += central.byteLength + name.length;
+  }
+  const end = header(22, 0x06054B50);
+  const count = Object.keys(files).length;
+  end.setUint16(8, count, true); end.setUint16(10, count, true);
+  end.setUint32(12, directorySize, true); end.setUint32(16, offset, true);
+  return new Blob([...bodies, ...directory, end.buffer], { type: "application/zip" });
+}
+byId("pack").addEventListener("click", () => {
+  if (!ready()) return;
+  const files = {
+    "SKILL.md": JSON.parse(byId("skill-document").textContent),
+    "palette.json": JSON.stringify(profile, null, 2) + "\n",
+    "scripts/render.cjs": byId("core").textContent,
+    "configure.html": portableEditor(),
+    "prompt.txt": ColorFocus.prompt(profile),
+  };
+  saveFile("color-focus.zip", storedZip(files));
+  status("已准备下载。解压后，把 color-focus 文件夹放入目标 Agent 的 skills 目录。");
+});
+refresh();
+</script>
+</body>
+</html>
