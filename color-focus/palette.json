@@ -2,6 +2,7 @@
   "version": 1,
   "highlight": "soft",
   "markers": true,
+  "rhythm": true,
   "dark": {
     "focus": "#FFD166",
     "heading": "#7CC4FF",

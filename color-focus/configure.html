@@ -95,10 +95,14 @@ textarea { width: 100%; resize: vertical; color: inherit; background: var(--card
       <article class="sample color-focus" id="sample">
         <div id="styled-sample">
           <h2>准备明天的分享</h2>
-          <p>先写下<strong>最想让听众记住的一句话</strong>。</p>
+          <p>先写下<strong>最想让听众记住的一句话</strong>，再打开 <a href="javascript:void(0)">日程链接</a> 确认时长。</p>
+          <p>第二段自动切换柔和色系，长段之间自带视觉边界，告别黑压压一片。</p>
           <h3>从这里开始</h3>
-          <ol><li>打开 <code>提纲.md</code>，把这句话放在第一行。</li></ol>
-          <ul><li>在下面加一个<mark>你亲身经历的例子</mark>。</li></ul>
+          <ol>
+            <li>打开 <code>提纲.md</code>，把核心结论放在第一行。</li>
+            <li>在下面补一个<mark>你亲身经历的例子</mark>，让听众立刻有画面感。</li>
+            <li>最后核对一遍时间分配，每页只讲一件事。</li>
+          </ol>
           <blockquote><em>补充</em>　标题可以等提纲写完再定。</blockquote>
         </div>
         <div id="plain-sample" hidden>
@@ -115,6 +119,7 @@ textarea { width: 100%; resize: vertical; color: inherit; background: var(--card
       <details id="detail-colors"><summary>更多文字元素</summary><div class="color-grid" id="other-colors"></div></details>
       <div class="settings">
         <label><input type="checkbox" id="link-bold"> 加粗跟随重点色</label>
+        <label><input type="checkbox" id="rhythm"> 段落清单全彩轮换</label>
         <label>重点底色 <select id="highlight"><option value="none">无</option><option value="soft">柔和</option><option value="vivid">荧光</option></select></label>
         <label><input type="checkbox" id="markers"> 普通聊天使用彩色标记</label>
       </div>
@@ -137,8 +142,8 @@ textarea { width: 100%; resize: vertical; color: inherit; background: var(--card
   </main>
 </template>
 <div id="mount"></div>
-<script type="application/json" id="initial-profile">{"version":1,"highlight":"soft","markers":true,"dark":{"focus":"#FFD166","heading":"#7CC4FF","note":"#C4B5FD","subheading":"#FF94C2","code":"#5EEAD4","quote":"#FF85B8","bullet":"#F9A8D4"},"light":{"focus":"#92400E","heading":"#1D4ED8","note":"#6D28D9","subheading":"#BE185D","code":"#0F766E","quote":"#C81E68","bullet":"#C81E68"}}</script>
-<script type="application/json" id="skill-document">"---\nname: color-focus\ndescription: 按用户的 Color Focus 配色偏好排版 Agent 回复。适用于启用彩色阅读、区分长回复重点、预设或调整阅读颜色，以及把这套偏好带到其他 Agent 时。\n---\n\n# Color Focus 彩色阅读\n\n启用时读取同目录的 [palette.json](palette.json)。这份文件保存深浅两套色值、重点底色强度和普通聊天的标记开关。在本次对话的后续回复里沿用这套偏好。用户临时指定的格式或配色优先。\n\n## 写回复\n\n- 短问题直接回答。长回复先给结论，每段聚焦一件事。挑出读者回来扫一眼时需要找到的词再加粗。步骤有先后才编号。\n- 在配好主题的聊天框中，直接用 `**短语或整句**` 或 `__短语或整句__` 加粗。Agent 主动加粗的文字自动使用「Agent 加粗」色，包括标题、列表、链接和引用里的粗体。主标题用一级或二级标题，小标题用三级标题，补充用斜体，文件名和命令用行内代码。\n- 生成能控制样式的 HTML 时，把正文放在 `class=\"color-focus\"` 的容器内并应用当前配色。普通粗体用 `\u003cstrong>`，显式的重点高亮可用 `\u003cmark>`。普通聊天或显示能力未知时，若 `markers` 开启，在主动加粗的文字前紧贴一个接近加粗色的标记，如 `🟡 **先保存草稿**`。相邻的重点可以共用一个标记。关闭标记后保留原生加粗。\n- 接口数据、代码、逐字引用和用户要求原样复制的交付物保留原格式。颜色用于读者需要的导航。\n\n## 设置与携带\n\n用户给出色号时采用原值。只指定一个模式就只更新该模式。只给颜色名称时，分别为深色和浅色背景选同色系的可读色值。临时要求只用于当前回复，要求预设或“以后都这样”时更新 `palette.json`。深浅两组内的 `focus` 代表重点，`note` 代表补充，可选的 `bold` 代表 Agent 加粗。省略 `bold` 时随该模式的 `focus` 一起变化。`highlight` 可选 `none`、`soft`、`vivid`。\n\n用浏览器打开 [configure.html](configure.html) 可选预设、点选色块、切换深浅预览、复制提示词或下载带当前配置的 Skill 包。「配色文件与样式 → 保存到本机 Skill」可将选择写回安装目录。在只支持下载的浏览器中，用导出的 `palette.json` 替换本目录的同名文件。已有的配色文件可以导入继续编辑。\n\n在有 Node.js 的环境中，可从 Skill 目录运行下面的命令。日常排版只需阅读本文件和配色文件。\n\n- `node scripts/render.cjs prompt` 输出可直接粘贴的提示词。没有命令执行能力的 Agent 可把当前色值和上面的排版要求写成独立提示词。\n- `node scripts/render.cjs css` 输出用于 `.color-focus` 容器的样式。容器默认跟随系统，也支持 `data-appearance=\"light\"` 或 `\"dark\"`。\n- `node scripts/render.cjs t3-css` 输出针对 T3 对话正文的样式。当用户要求同步 T3 时，读取当前主题，替换这段带起止标记的样式或在旧主题的 CSS 末尾追加，再通过主题接口应用。保留主题内其他样式。\n- 给已有自定义主题单独补加粗色时，可用 `node scripts/render.cjs t3-bold-css` 生成加粗样式。已使用完整 Color Focus 样式的主题通过上一条命令整体更新。\n- 手动或通过 Agent 编辑 `palette.json` 后，运行 `node scripts/render.cjs sync` 将同目录配色器的启动值和 [prompt.txt](prompt.txt) 更新为这套配置。\n"</script>
+<script type="application/json" id="initial-profile">{"version":1,"highlight":"soft","markers":true,"rhythm":true,"dark":{"focus":"#FFD166","heading":"#7CC4FF","note":"#C4B5FD","subheading":"#FF94C2","code":"#5EEAD4","quote":"#FF85B8","bullet":"#F9A8D4"},"light":{"focus":"#92400E","heading":"#1D4ED8","note":"#6D28D9","subheading":"#BE185D","code":"#0F766E","quote":"#C81E68","bullet":"#C81E68"}}</script>
+<script type="application/json" id="skill-document">"---\nname: color-focus\ndescription: 按用户的 Color Focus 配色偏好排版 Agent 回复。适用于启用彩色阅读、区分长回复重点、预设或调整阅读颜色，以及把这套偏好带到其他 Agent 时。\n---\n\n# Color Focus 彩色阅读\n\n启用时读取同目录的 [palette.json](palette.json)。这份文件保存深浅两套色值、重点底色强度、段落清单全彩轮换开关和普通聊天的标记开关。在本次对话的后续回复里沿用这套偏好。用户临时指定的格式或配色优先。\n\n## 写回复\n\n- 短问题直接回答。长回复先给结论，每段聚焦一件事。挑出读者回来扫一眼时需要找到的词再加粗。步骤有先后才编号。\n- 在配好主题的聊天框中，直接用 `**短语或整句**` 或 `__短语或整句__` 加粗。Agent 主动加粗的文字自动使用「Agent 加粗」色，包括标题、列表、链接和引用里的粗体。主标题用一级或二级标题，小标题用三级标题，补充用斜体，文件名和命令用行内代码。开启 `rhythm`（段落清单全彩轮换）时，相邻段落、列表项、链接、表格行与标题竖条会自动按高对比彩色层次轮换，避免大片单调黑/白正文。\n- 生成能控制样式的 HTML 时，把正文放在 `class=\"color-focus\"` 的容器内并应用当前配色。普通粗体用 `\u003cstrong>`，显式的重点高亮可用 `\u003cmark>`。普通聊天或显示能力未知时，若 `markers` 开启，在主动加粗的文字前紧贴一个接近加粗色的标记，如 `🟡 **先保存草稿**`。相邻的重点可以共用一个标记。关闭标记后保留原生加粗。\n- 接口数据、代码、逐字引用和用户要求原样复制的交付物保留原格式。颜色用于读者需要的导航。\n\n## 设置与携带\n\n用户给出色号时采用原值。只指定一个模式就只更新该模式。只给颜色名称时，分别为深色和浅色背景选同色系的可读色值。临时要求只用于当前回复，要求预设或“以后都这样”时更新 `palette.json`。深浅两组内的 `focus` 代表重点，`note` 代表补充，可选的 `bold` 代表 Agent 加粗。省略 `bold` 时随该模式的 `focus` 一起变化。`highlight` 可选 `none`、`soft`、`vivid`，`rhythm` 为 `true` 时开启段落与清单全彩轮换。\n\n用浏览器打开 [configure.html](configure.html) 可选预设、点选色块、切换深浅预览、复制提示词或下载带当前配置的 Skill 包。「配色文件与样式 → 保存到本机 Skill」可将选择写回安装目录。在只支持下载的浏览器中，用导出的 `palette.json` 替换本目录的同名文件。已有的配色文件可以导入继续编辑。\n\n在有 Node.js 的环境中，可从 Skill 目录运行下面的命令。日常排版只需阅读本文件和配色文件。\n\n- `node scripts/render.cjs prompt` 输出可直接粘贴的提示词。没有命令执行能力的 Agent 可把当前色值和上面的排版要求写成独立提示词。\n- `node scripts/render.cjs css` 输出用于 `.color-focus` 容器的样式。容器默认跟随系统，也支持 `data-appearance=\"light\"` 或 `\"dark\"`。\n- `node scripts/render.cjs t3-css` 输出针对 T3 对话正文的样式。当用户要求同步 T3 时，读取当前主题，替换这段带起止标记的样式或在旧主题的 CSS 末尾追加，再通过主题接口应用。保留主题内其他样式。\n- 给已有自定义主题单独补加粗色时，可用 `node scripts/render.cjs t3-bold-css` 生成加粗样式。已使用完整 Color Focus 样式的主题通过上一条命令整体更新。\n- 手动或通过 Agent 编辑 `palette.json` 后，运行 `node scripts/render.cjs sync` 将同目录配色器的启动值和 [prompt.txt](prompt.txt) 更新为这套配置。\n"</script>
 <script id="core">"use strict";
 
 // Shared by the offline editor and the optional Node command.
@@ -195,10 +200,10 @@ const ColorFocus = (() => {
 
   function validate(input) {
     if (input?.version !== 1) throw new Error("请选择 Color Focus 第 1 版的配色文件。");
-    if (!Object.hasOwn(highlights, input.highlight) || typeof input.markers !== "boolean") {
-      throw new Error("请检查配色文件里的重点底色和聊天标记设置。");
+    if (!Object.hasOwn(highlights, input.highlight) || typeof input.markers !== "boolean" || (input.rhythm != null && typeof input.rhythm !== "boolean")) {
+      throw new Error("请检查配色文件里的重点底色、全彩轮换和聊天标记设置。");
     }
-    const profile = { version: 1, highlight: input.highlight, markers: input.markers };
+    const profile = { version: 1, highlight: input.highlight, markers: input.markers, rhythm: Boolean(input.rhythm) };
     for (const mode of ["dark", "light"]) {
       profile[mode] = {};
       for (const [role, label] of Object.entries(roles)) {
@@ -212,8 +217,8 @@ const ColorFocus = (() => {
     return profile;
   }
 
-  function preset(key, markers = true) {
-    return validate({ version: 1, markers, ...presets[key] });
+  function preset(key, markers = true, rhythm = true) {
+    return validate({ version: 1, markers, rhythm, ...presets[key] });
   }
 
   function colorFor(colors, role) {
@@ -222,6 +227,11 @@ const ColorFocus = (() => {
 
   function rgb(color) {
     return [1, 3, 5].map(offset => parseInt(color.slice(offset, offset + 2), 16));
+  }
+
+  function mix(color, base, ratio) {
+    const fg = rgb(color), bg = rgb(base);
+    return "#" + fg.map((v, i) => Math.round(v * ratio + bg[i] * (1 - ratio)).toString(16).padStart(2, "0")).join("").toUpperCase();
   }
 
   function marker(color) {
@@ -255,7 +265,7 @@ const ColorFocus = (() => {
       "请在接下来的回复里沿用我的 Color Focus 阅读偏好。",
       "短问题直接回答。长回复把结论放在前面，每段说一件事，只加粗最值得回看的短语。有先后顺序的步骤用编号。",
       "在配好主题的聊天里用原生 Markdown。用标题分层、粗体标重点、斜体写补充、行内代码标文件名或命令。生成能设置样式的内容时，按下面的深色 / 浅色配对着色，正文沿用界面原色。",
-      colors + "。主动加粗的短语或整句使用「Agent 加粗」色，包括标题、列表、链接和引用中的粗体。重点底色设为" + highlights[profile.highlight] + "，主标题色也用于表头。",
+      colors + "。主动加粗的短语或整句使用「Agent 加粗」色，包括标题、列表、链接和引用中的粗体。重点底色设为" + highlights[profile.highlight] + "，主标题色也用于表头。" + (profile.rhythm ? "开启段落与清单全彩轮换：生成可设样式的内容时，相邻段落和列表项按主标题、小标题、行内代码、补充四组高对比衍生墨色轮换，列表项带彩色左竖条和淡底，链接用小标题色，行内代码带浅底胶囊，避免大片单调黑/白正文。" : ""),
       "普通 Markdown 或显示能力未知时，把标记紧贴主动加粗的文字，例如「" + prefix(profile, "bold") + "**先保存草稿**」。需要段落标签时可用「" + label(profile, "focus") + "」或「" + label(profile, "note") + "」。" + (profile.markers ? "相邻的重点可以共用一个标记。" : "保留原生加粗和纯文字标签。") + "把 HTML 标签、ANSI 转义码和色号留在样式设置里。",
       "我要求纯文本、代码、JSON、逐字引用等格式时，交付内容严格按指定格式。我临时指定配色或排版时，优先采用当次要求。",
     ].join("\n\n") + "\n";
@@ -264,15 +274,35 @@ const ColorFocus = (() => {
   function variables(profile, mode) {
     const colors = profile[mode];
     const rgba = (color, opacity) => "rgba(" + [...rgb(color), opacity].join(", ") + ")";
-    const alpha = { none: 0, soft: mode === "dark" ? 0.12 : 0.14, vivid: mode === "dark" ? 0.29 : 0.23 };
+    const rich = Boolean(profile.rhythm);
+    const alpha = {
+      none: 0,
+      soft: rich ? 0.18 : (mode === "dark" ? 0.12 : 0.14),
+      vivid: mode === "dark" ? 0.29 : 0.23,
+    };
+    const tintAlpha = mode === "dark" ? 0.09 : 0.065;
+    const inkBase = mode === "dark" ? "#FFFFFF" : "#16161C";
+    const inkRatio = mode === "dark" ? 0.52 : 0.75;
+    const cycle = [colors.heading, colors.subheading, colors.code, colors.note];
     const declarations = Object.keys(roles).map(role => "  --cf-" + role + ": " + colorFor(colors, role) + ";");
     declarations.push(
       "  --cf-focus-fill: " + rgba(colors.focus, alpha[profile.highlight]) + ";",
       "  --cf-bold-fill: " + rgba(colorFor(colors, "bold"), alpha[profile.highlight]) + ";",
-      "  --cf-quote-fill: " + rgba(colors.quote, 0.08) + ";",
-      "  --cf-table-fill: " + rgba(colors.heading, 0.08) + ";",
+      "  --cf-quote-fill: " + rgba(colors.quote, rich ? 0.11 : 0.08) + ";",
+      "  --cf-quote-ring: " + rgba(colors.subheading, mode === "dark" ? 0.55 : 0.45) + ";",
+      "  --cf-code-fill: " + rgba(colors.code, mode === "dark" ? 0.12 : 0.09) + ";",
+      "  --cf-code-ring: " + rgba(colors.code, mode === "dark" ? 0.28 : 0.22) + ";",
+      "  --cf-table-fill: " + rgba(colors.heading, 0.09) + ";",
       "  --cf-focus-pad: " + (profile.highlight === "none" ? "0" : "0.04em 0.25em") + ";"
     );
+    cycle.forEach((accent, index) => {
+      const slot = index + 1;
+      declarations.push(
+        "  --cf-ink-" + slot + ": " + mix(accent, inkBase, inkRatio) + ";",
+        "  --cf-bar-" + slot + ": " + accent + ";",
+        "  --cf-tint-" + slot + ": " + rgba(accent, tintAlpha) + ";"
+      );
+    });
     return declarations.join("\n");
   }
 
@@ -286,17 +316,38 @@ const ColorFocus = (() => {
     const root = t3 ? ":is(.dark, :root:not(.dark)) .chat-markdown" : ".color-focus";
     const boldRoot = t3 ? ":is(.dark, :root:not(.dark)) " + chatText : root;
     const important = t3 ? " !important" : "";
+    const rich = Boolean(profile.rhythm);
     const rules = [
-      [":is(h1, h2)", "color: var(--cf-heading)"],
-      ["h3", "color: var(--cf-subheading)"],
+      [":is(h1, h2)", rich ? "color: var(--cf-heading); border-inline-start: 3px solid var(--cf-heading); background: linear-gradient(90deg, var(--cf-tint-1), transparent); padding: 0.14em 0.55em; border-radius: 0 0.4em 0.4em 0" : "color: var(--cf-heading)"],
+      ["h3", rich ? "color: var(--cf-subheading); border-inline-start: 3px solid var(--cf-subheading); background: linear-gradient(90deg, var(--cf-tint-2), transparent); padding: 0.1em 0.5em; border-radius: 0 0.35em 0.35em 0" : "color: var(--cf-subheading)"],
       [":is(h4, h5, h6, em):not(pre *)", "color: var(--cf-note)"],
       ["mark:not(pre *)", "color: var(--cf-focus); background: var(--cf-focus-fill); padding: var(--cf-focus-pad); border-radius: 0.22em"],
-      ["code:not(pre *)", "color: var(--cf-code)"],
-      ["blockquote", "border-inline-start: 3px solid var(--cf-quote); background: var(--cf-quote-fill); padding: 0.4em 0.85em; border-radius: 0.35em" + (t3 ? "; color: var(--foreground, inherit)" : "")],
+      ["code:not(pre *)", rich ? "color: var(--cf-code); background: var(--cf-code-fill); border: 1px solid var(--cf-code-ring); padding: 0.04em 0.34em; border-radius: 0.32em" : "color: var(--cf-code)"],
+      ["blockquote", "border-inline-start: 3px solid var(--cf-quote); background: var(--cf-quote-fill); padding: 0.45em 0.85em; border-radius: " + (rich ? "0 0.4em 0.4em 0" : "0.38em") + (rich ? "; color: var(--cf-ink-4)" : (t3 ? "; color: var(--foreground, inherit)" : ""))],
       ["ul > li::marker", "color: var(--cf-bullet)"],
       ["ol > li::marker", "color: var(--cf-quote); font-weight: 600"],
       ["th", "color: var(--cf-heading); background: var(--cf-table-fill)"],
     ];
+    if (rich) {
+      rules.push(
+        ['a:not(pre *, :where(button, [role="button"], .chat-markdown-codeblock) *)', "color: var(--cf-subheading); text-decoration-color: var(--cf-quote-ring); text-underline-offset: 2px"],
+        ["hr", "border: 0; height: 2px; background: linear-gradient(90deg, var(--cf-heading), var(--cf-subheading), var(--cf-code)); opacity: 0.45; border-radius: 999px"],
+        ["blockquote p", "color: var(--cf-ink-4)"],
+        ["tbody tr:nth-child(odd) td", "color: var(--cf-ink-1)"],
+        ["tbody tr:nth-child(even) td", "color: var(--cf-ink-2); background: var(--cf-tint-2)"],
+        [":is(ul, ol) > li", "padding: 0.24em 0.65em; margin: 0.3em 0; border-radius: 0 0.4em 0.4em 0; border-inline-start: 3px solid var(--cf-bar-1); background: var(--cf-tint-1)"],
+        ["li :is(ul, ol) > li", "background: transparent; padding: 0.12em 0.5em; margin: 0.18em 0; border-inline-start-width: 2px"]
+      );
+      for (let slot = 1; slot <= 4; slot++) {
+        const mod = slot === 4 ? "4n" : "4n+" + slot;
+        rules.push(
+          ["p:not(blockquote p, li p, pre *):nth-of-type(" + mod + ")", "color: var(--cf-ink-" + slot + ")"],
+          [":is(ul, ol) > li:nth-child(" + mod + "), " + root + " :is(ul, ol) > li:nth-child(" + mod + ") > p", "color: var(--cf-ink-" + slot + ")"],
+          [":is(ul, ol) > li:nth-child(" + mod + ")", "border-inline-start-color: var(--cf-bar-" + slot + "); background: var(--cf-tint-" + slot + ")"],
+          ["li :is(ul, ol) > li:nth-child(" + mod + ")", "background: transparent"]
+        );
+      }
+    }
     const formatted = rules.map(([selector, properties]) => {
       const values = properties.split("; ").map(value => "  " + value + important + ";").join("\n");
       return root + " " + selector + " {\n" + values + "\n}";
@@ -413,7 +464,7 @@ function updatePreview() {
   previewStyle.textContent = ColorFocus.css(profile);
   for (const button of byId("presets").children) {
     const key = button.dataset.preset;
-    const match = JSON.stringify(profile) === JSON.stringify(ColorFocus.preset(key, profile.markers));
+    const match = JSON.stringify(profile) === JSON.stringify(ColorFocus.preset(key, profile.markers, profile.rhythm));
     button.setAttribute("aria-pressed", String(match));
     button.style.setProperty("--dot", ColorFocus.presets[key].dot?.[mode] ?? ColorFocus.presets[key][mode].focus);
   }
@@ -430,6 +481,7 @@ function refresh() {
     button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
   }
   byId("markers").checked = profile.markers;
+  byId("rhythm").checked = Boolean(profile.rhythm);
   byId("highlight").value = profile.highlight;
   updatePreview();
 }
@@ -497,7 +549,7 @@ for (const [key, data] of Object.entries(ColorFocus.presets)) {
   dot.setAttribute("aria-hidden", "true");
   button.append(dot, document.createTextNode(data.label));
   button.addEventListener("click", () => {
-    profile = ColorFocus.preset(key, profile.markers); refresh(); edited();
+    profile = ColorFocus.preset(key, profile.markers, profile.rhythm); refresh(); edited();
   });
   byId("presets").append(button);
 }
@@ -509,6 +561,7 @@ for (const button of document.querySelectorAll("[data-mode]")) {
 }
 byId("highlight").addEventListener("change", event => { profile.highlight = event.target.value; edited(); });
 byId("markers").addEventListener("change", event => { profile.markers = event.target.checked; edited(); });
+byId("rhythm").addEventListener("change", event => { profile.rhythm = event.target.checked; edited(); });
 byId("link-bold").addEventListener("change", event => {
   if (event.target.checked) delete profile[mode].bold;
   else profile[mode].bold = profile[mode].focus;
