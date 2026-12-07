@@ -5,7 +5,16 @@ description: 按用户的 Color Focus 配色偏好排版 Agent 回复。适用�
 
 # Color Focus 彩色阅读
 
-启用时读取同目录的 [palette.json](palette.json)。这份文件保存深浅两套色值、重点底色强度、段落清单全彩轮换开关和普通聊天的标记开关。在本次对话的后续回复里沿用这套偏好。用户临时指定的格式或配色优先。
+启用时读取同目录的 [palette.json](palette.json)。这份文件保存深浅两套色值、底色强度、段落清单全彩轮换开关和普通聊天的标记开关。在本次对话的后续回复里沿用这套偏好。用户临时指定的格式或配色优先。
+
+## 首次启用与交互预览 UI
+
+当用户首次启用 Color Focus、发来提示词，或想挑选/对比/微调配色和底色方案时，**不要只用纯文字介绍方案，直接返回一个可交互的实时预览 UI**：
+
+- **支持内置 HTML 渲染的环境（如 T3 Code 的 `html_render` / `html_preview`）**：直接用 `html_preview` 测高并通过 `html_render` 把同目录的 [configure.html](configure.html) 渲染到对话中。用户可在面板里直接切换 **暖金 / 粉金 / 海盐 / 莓紫** 预设、**纯彩无底（默认）/ 全彩带柔底 / 仅重点上色 / 荧光划重点** 四种排版方案、深浅底预览和各元素色号，实时看到变化。
+- **支持 Artifacts / Canvas / 内嵌 HTML 的其他 Agent**：输出一份自包含的单文件交互预览 HTML（包含上述预设、方案切换、深浅切换、底色开关和选色器，默认无底色），让用户直接在界面里调色预览。
+- **仅支持普通 Markdown 的环境**：给出简短选项，先询问是否需要加底色（默认不加）以及偏好的方案，并附上打开本地 [configure.html](configure.html) 的路径。
+- 当用户从面板点击「复制配置给 Agent」把 JSON 发回对话时，校验并写回 `palette.json`，运行 `node scripts/render.cjs sync`，并在 T3 环境中同步更新当前主题。
 
 ## 写回复
 

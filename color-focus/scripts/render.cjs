@@ -43,6 +43,12 @@ const ColorFocus = (() => {
     },
   };
   const highlights = { none: "无底色", soft: "淡底色", vivid: "荧光底色" };
+  const modes = [
+    { id: "clean-rhythm", label: "纯彩无底（默认）", rhythm: true, highlight: "none" },
+    { id: "soft-rhythm", label: "全彩带柔底", rhythm: true, highlight: "soft" },
+    { id: "clean-focus", label: "仅重点上色", rhythm: false, highlight: "none" },
+    { id: "vivid-focus", label: "荧光划重点", rhythm: false, highlight: "vivid" },
+  ];
 
   function hex(value) {
     if (typeof value !== "string") return null;
@@ -71,8 +77,9 @@ const ColorFocus = (() => {
     return profile;
   }
 
-  function preset(key, markers = true, rhythm = true) {
-    return validate({ version: 1, markers, rhythm, ...presets[key] });
+  function preset(key, markers = true, rhythm = true, highlight) {
+    const base = presets[key];
+    return validate({ version: 1, markers, rhythm, ...base, highlight: highlight ?? base.highlight });
   }
 
   function colorFor(colors, role) {
@@ -111,12 +118,17 @@ const ColorFocus = (() => {
     return prefix(profile, role) + roles[role];
   }
 
+  function applyCommand(profile) {
+    return "应用这套 Color Focus 配置并同步到当前主题：\n" + JSON.stringify(validate(profile));
+  }
+
   function prompt(profile) {
     const colors = Object.entries(roles)
       .map(([role, name]) => name + " " + colorFor(profile.dark, role) + " / " + colorFor(profile.light, role))
       .join("，");
     return [
       "请在接下来的回复里沿用我的 Color Focus 阅读偏好。",
+      "首次收到这条提示词，或我要求调整配色、底色与方案时：如果你的界面支持渲染交互式 HTML / Artifact / Canvas，请先直接返回一个自带实时预览的交互配色面板（含深浅底切换、暖金/粉金/海盐/莓紫预设、纯彩无底/全彩带柔底/仅重点上色/荧光划重点方案、各元素选色器，且默认无底色），让我直接调整并查看效果；不支持 HTML 时，再用简短选项询问是否加底色（默认不加）及偏好方案。",
       "短问题直接回答。长回复把结论放在前面，每段说一件事，只加粗最值得回看的短语。有先后顺序的步骤用编号。",
       "在配好主题的聊天里用原生 Markdown。用标题分层、粗体标重点、斜体写补充、行内代码标文件名或命令。生成能设置样式的内容时，按下面的深色 / 浅色配对着色，正文沿用界面原色。",
       colors + "。主动加粗的短语或整句使用「Agent 加粗」色，包括标题、列表、链接和引用中的粗体。底色设为" + highlights[profile.highlight] + (profile.highlight === "none" ? "（默认不加任何背景底色，如需淡底色或荧光底色先询问我再开启）" : "") + "，主标题色也用于表头与链接。" + (profile.rhythm ? "开启段落与清单全彩轮换：生成可设样式的内容时，相邻段落和列表项按主标题、行内代码、补充、小标题四组高对比衍生墨色均衡轮换，避免单一颜色占比过高或出现大片单调黑/白正文" + (profile.highlight === "none" ? "，保持纯彩色文字、不铺背景色块。" : "，并配合淡底色与左竖条区分层次。") : ""),
@@ -244,7 +256,7 @@ const ColorFocus = (() => {
     if (!section.test(editor)) throw new Error("配色器缺少启动配色字段。");
     return editor.replace(section, (_, start, end) => start + JSON.stringify(profile) + end);
   }
-  return { roles, presets, highlights, hex, validate, preset, colorFor, prefix, label, prompt, css, withProfile };
+  return { roles, presets, highlights, modes, hex, validate, preset, colorFor, prefix, label, applyCommand, prompt, css, withProfile };
 })();
 
 if (typeof module !== "undefined" && module.exports) {

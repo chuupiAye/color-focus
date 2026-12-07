@@ -16,12 +16,15 @@ button, select, .color-control { border: 1px solid var(--line); border-radius: 8
 button { padding: 7px 13px; }
 button:hover, summary:hover { background: var(--wash); }
 :focus-visible { outline: 2px solid var(--ring, #5991e5); outline-offset: 2px; }
-header, .sample-bar, .row, .actions, .settings, .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+header, .sample-bar, .row, .actions, .settings, .preset-bar, .mode-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 header, .sample-bar, .settings { justify-content: space-between; }
-header { margin-bottom: 12px; gap: 9px 16px; }
+header { margin-bottom: 10px; gap: 9px 16px; }
 h1 { font-size: 1.29rem; line-height: 1.35; margin: 0; letter-spacing: -.025em; }
-.preset-bar button[aria-pressed=true], .switch button[aria-pressed=true] { color: var(--foreground, CanvasText); background: var(--wash); box-shadow: inset 0 0 0 1px currentColor; }
+.preset-bar button[aria-pressed=true], .switch button[aria-pressed=true], .mode-bar button[aria-pressed=true] { color: var(--foreground, CanvasText); background: var(--wash); box-shadow: inset 0 0 0 1px currentColor; }
 .preset-bar button { display: inline-flex; align-items: center; gap: 7px; }
+.mode-bar { margin-bottom: 10px; gap: 6px; }
+.mode-bar .bar-caption { color: var(--sub); font-size: .86rem; margin-inline-end: 2px; }
+.mode-bar button { padding: 4px 10px; font-size: .86rem; }
 .dot { width: .72em; height: .72em; border-radius: 50%; background: var(--dot); box-shadow: inset 0 0 0 1px #0002; }
 .sample-bar { margin-bottom: 7px; }
 .switch { display: inline-flex; gap: 3px; }
@@ -84,6 +87,7 @@ textarea { width: 100%; resize: vertical; color: inherit; background: var(--card
       <h1>阅读配色</h1>
       <div class="preset-bar" role="group" aria-label="整套配色预设" id="presets"></div>
     </header>
+    <div class="mode-bar" role="group" aria-label="快速切换排版方案" id="modes"><span class="bar-caption">方案</span></div>
     <section aria-label="阅读效果预览">
       <div class="sample-bar">
         <div class="switch" role="group" aria-label="编辑和预览的底色">
@@ -126,7 +130,8 @@ textarea { width: 100%; resize: vertical; color: inherit; background: var(--card
       </div>
     </div>
     <div class="actions">
-      <button type="button" class="primary" id="copy-prompt">复制提示词</button>
+      <button type="button" class="primary" id="copy-apply">复制配置给 Agent</button>
+      <button type="button" id="copy-prompt">复制通用提示词</button>
       <button type="button" id="pack">下载 Skill 包</button>
     </div>
     <details class="more"><summary>配色文件与样式</summary>
@@ -144,7 +149,7 @@ textarea { width: 100%; resize: vertical; color: inherit; background: var(--card
 </template>
 <div id="mount"></div>
 <script type="application/json" id="initial-profile">{"version":1,"highlight":"none","markers":true,"rhythm":true,"dark":{"focus":"#FFD166","heading":"#7CC4FF","note":"#C4B5FD","subheading":"#FF94C2","code":"#5EEAD4","quote":"#FBBF24","bullet":"#5EEAD4"},"light":{"focus":"#92400E","heading":"#1D4ED8","note":"#6D28D9","subheading":"#BE185D","code":"#0F766E","quote":"#D97706","bullet":"#0F766E"}}</script>
-<script type="application/json" id="skill-document">"---\nname: color-focus\ndescription: 按用户的 Color Focus 配色偏好排版 Agent 回复。适用于启用彩色阅读、区分长回复重点、预设或调整阅读颜色，以及把这套偏好带到其他 Agent 时。\n---\n\n# Color Focus 彩色阅读\n\n启用时读取同目录的 [palette.json](palette.json)。这份文件保存深浅两套色值、重点底色强度、段落清单全彩轮换开关和普通聊天的标记开关。在本次对话的后续回复里沿用这套偏好。用户临时指定的格式或配色优先。\n\n## 写回复\n\n- 短问题直接回答。长回复先给结论，每段聚焦一件事。挑出读者回来扫一眼时需要找到的词再加粗。步骤有先后才编号。\n- 在配好主题的聊天框中，直接用 `**短语或整句**` 或 `__短语或整句__` 加粗。Agent 主动加粗的文字自动使用「Agent 加粗」色，包括标题、列表、链接和引用里的粗体。主标题用一级或二级标题，小标题用三级标题，补充用斜体，文件名和命令用行内代码。开启 `rhythm`（段落清单全彩轮换）时，相邻段落、列表项、链接和表格行会自动按高对比彩色文字轮换，避免大片单调黑/白正文。默认不加任何背景底色（`highlight: \"none\"`），保持纯彩色文字清爽阅读。\n- 生成能控制样式的 HTML 时，把正文放在 `class=\"color-focus\"` 的容器内并应用当前配色。普通粗体用 `\u003cstrong>`，显式的重点高亮可用 `\u003cmark>`。普通聊天或显示能力未知时，若 `markers` 开启，在主动加粗的文字前紧贴一个接近加粗色的标记，如 `🟡 **先保存草稿**`。相邻的重点可以共用一个标记。关闭标记后保留原生加粗。\n- 接口数据、代码、逐字引用和用户要求原样复制的交付物保留原格式。颜色用于读者需要的导航。\n\n## 设置与携带\n\n用户给出色号时采用原值。只指定一个模式就只更新该模式。只给颜色名称时，分别为深色和浅色背景选同色系的可读色值。临时要求只用于当前回复，要求预设或“以后都这样”时更新 `palette.json`。深浅两组内的 `focus` 代表重点，`note` 代表补充，可选的 `bold` 代表 Agent 加粗。省略 `bold` 时随该模式的 `focus` 一起变化。`highlight` 可选 `none`（默认无底色）、`soft`、`vivid`；初次帮用户配置或调整样式时，**应先询问用户是否需要添加底色，不要默认加底色**。`rhythm` 为 `true` 时开启段落与清单全彩轮换。\n\n用浏览器打开 [configure.html](configure.html) 可选预设、点选色块、切换深浅预览、复制提示词或下载带当前配置的 Skill 包。「配色文件与样式 → 保存到本机 Skill」可将选择写回安装目录。在只支持下载的浏览器中，用导出的 `palette.json` 替换本目录的同名文件。已有的配色文件可以导入继续编辑。\n\n在有 Node.js 的环境中，可从 Skill 目录运行下面的命令。日常排版只需阅读本文件和配色文件。\n\n- `node scripts/render.cjs prompt` 输出可直接粘贴的提示词。没有命令执行能力的 Agent 可把当前色值和上面的排版要求写成独立提示词。\n- `node scripts/render.cjs css` 输出用于 `.color-focus` 容器的样式。容器默认跟随系统，也支持 `data-appearance=\"light\"` 或 `\"dark\"`。\n- `node scripts/render.cjs t3-css` 输出针对 T3 对话正文的样式。当用户要求同步 T3 时，读取当前主题，替换这段带起止标记的样式或在旧主题的 CSS 末尾追加，再通过主题接口应用。保留主题内其他样式。\n- 给已有自定义主题单独补加粗色时，可用 `node scripts/render.cjs t3-bold-css` 生成加粗样式。已使用完整 Color Focus 样式的主题通过上一条命令整体更新。\n- 手动或通过 Agent 编辑 `palette.json` 后，运行 `node scripts/render.cjs sync` 将同目录配色器的启动值和 [prompt.txt](prompt.txt) 更新为这套配置。\n"</script>
+<script type="application/json" id="skill-document">"---\nname: color-focus\ndescription: 按用户的 Color Focus 配色偏好排版 Agent 回复。适用于启用彩色阅读、区分长回复重点、预设或调整阅读颜色，以及把这套偏好带到其他 Agent 时。\n---\n\n# Color Focus 彩色阅读\n\n启用时读取同目录的 [palette.json](palette.json)。这份文件保存深浅两套色值、底色强度、段落清单全彩轮换开关和普通聊天的标记开关。在本次对话的后续回复里沿用这套偏好。用户临时指定的格式或配色优先。\n\n## 首次启用与交互预览 UI\n\n当用户首次启用 Color Focus、发来提示词，或想挑选/对比/微调配色和底色方案时，**不要只用纯文字介绍方案，直接返回一个可交互的实时预览 UI**：\n\n- **支持内置 HTML 渲染的环境（如 T3 Code 的 `html_render` / `html_preview`）**：直接用 `html_preview` 测高并通过 `html_render` 把同目录的 [configure.html](configure.html) 渲染到对话中。用户可在面板里直接切换 **暖金 / 粉金 / 海盐 / 莓紫** 预设、**纯彩无底（默认）/ 全彩带柔底 / 仅重点上色 / 荧光划重点** 四种排版方案、深浅底预览和各元素色号，实时看到变化。\n- **支持 Artifacts / Canvas / 内嵌 HTML 的其他 Agent**：输出一份自包含的单文件交互预览 HTML（包含上述预设、方案切换、深浅切换、底色开关和选色器，默认无底色），让用户直接在界面里调色预览。\n- **仅支持普通 Markdown 的环境**：给出简短选项，先询问是否需要加底色（默认不加）以及偏好的方案，并附上打开本地 [configure.html](configure.html) 的路径。\n- 当用户从面板点击「复制配置给 Agent」把 JSON 发回对话时，校验并写回 `palette.json`，运行 `node scripts/render.cjs sync`，并在 T3 环境中同步更新当前主题。\n\n## 写回复\n\n- 短问题直接回答。长回复先给结论，每段聚焦一件事。挑出读者回来扫一眼时需要找到的词再加粗。步骤有先后才编号。\n- 在配好主题的聊天框中，直接用 `**短语或整句**` 或 `__短语或整句__` 加粗。Agent 主动加粗的文字自动使用「Agent 加粗」色，包括标题、列表、链接和引用里的粗体。主标题用一级或二级标题，小标题用三级标题，补充用斜体，文件名和命令用行内代码。开启 `rhythm`（段落清单全彩轮换）时，相邻段落、列表项、链接和表格行会自动按高对比彩色文字轮换，避免大片单调黑/白正文。默认不加任何背景底色（`highlight: \"none\"`），保持纯彩色文字清爽阅读。\n- 生成能控制样式的 HTML 时，把正文放在 `class=\"color-focus\"` 的容器内并应用当前配色。普通粗体用 `\u003cstrong>`，显式的重点高亮可用 `\u003cmark>`。普通聊天或显示能力未知时，若 `markers` 开启，在主动加粗的文字前紧贴一个接近加粗色的标记，如 `🟡 **先保存草稿**`。相邻的重点可以共用一个标记。关闭标记后保留原生加粗。\n- 接口数据、代码、逐字引用和用户要求原样复制的交付物保留原格式。颜色用于读者需要的导航。\n\n## 设置与携带\n\n用户给出色号时采用原值。只指定一个模式就只更新该模式。只给颜色名称时，分别为深色和浅色背景选同色系的可读色值。临时要求只用于当前回复，要求预设或“以后都这样”时更新 `palette.json`。深浅两组内的 `focus` 代表重点，`note` 代表补充，可选的 `bold` 代表 Agent 加粗。省略 `bold` 时随该模式的 `focus` 一起变化。`highlight` 可选 `none`（默认无底色）、`soft`、`vivid`；初次帮用户配置或调整样式时，**应先询问用户是否需要添加底色，不要默认加底色**。`rhythm` 为 `true` 时开启段落与清单全彩轮换。\n\n用浏览器打开 [configure.html](configure.html) 可选预设、点选色块、切换深浅预览、复制提示词或下载带当前配置的 Skill 包。「配色文件与样式 → 保存到本机 Skill」可将选择写回安装目录。在只支持下载的浏览器中，用导出的 `palette.json` 替换本目录的同名文件。已有的配色文件可以导入继续编辑。\n\n在有 Node.js 的环境中，可从 Skill 目录运行下面的命令。日常排版只需阅读本文件和配色文件。\n\n- `node scripts/render.cjs prompt` 输出可直接粘贴的提示词。没有命令执行能力的 Agent 可把当前色值和上面的排版要求写成独立提示词。\n- `node scripts/render.cjs css` 输出用于 `.color-focus` 容器的样式。容器默认跟随系统，也支持 `data-appearance=\"light\"` 或 `\"dark\"`。\n- `node scripts/render.cjs t3-css` 输出针对 T3 对话正文的样式。当用户要求同步 T3 时，读取当前主题，替换这段带起止标记的样式或在旧主题的 CSS 末尾追加，再通过主题接口应用。保留主题内其他样式。\n- 给已有自定义主题单独补加粗色时，可用 `node scripts/render.cjs t3-bold-css` 生成加粗样式。已使用完整 Color Focus 样式的主题通过上一条命令整体更新。\n- 手动或通过 Agent 编辑 `palette.json` 后，运行 `node scripts/render.cjs sync` 将同目录配色器的启动值和 [prompt.txt](prompt.txt) 更新为这套配置。\n"</script>
 <script id="core">"use strict";
 
 // Shared by the offline editor and the optional Node command.
@@ -190,6 +195,12 @@ const ColorFocus = (() => {
     },
   };
   const highlights = { none: "无底色", soft: "淡底色", vivid: "荧光底色" };
+  const modes = [
+    { id: "clean-rhythm", label: "纯彩无底（默认）", rhythm: true, highlight: "none" },
+    { id: "soft-rhythm", label: "全彩带柔底", rhythm: true, highlight: "soft" },
+    { id: "clean-focus", label: "仅重点上色", rhythm: false, highlight: "none" },
+    { id: "vivid-focus", label: "荧光划重点", rhythm: false, highlight: "vivid" },
+  ];
 
   function hex(value) {
     if (typeof value !== "string") return null;
@@ -218,8 +229,9 @@ const ColorFocus = (() => {
     return profile;
   }
 
-  function preset(key, markers = true, rhythm = true) {
-    return validate({ version: 1, markers, rhythm, ...presets[key] });
+  function preset(key, markers = true, rhythm = true, highlight) {
+    const base = presets[key];
+    return validate({ version: 1, markers, rhythm, ...base, highlight: highlight ?? base.highlight });
   }
 
   function colorFor(colors, role) {
@@ -258,12 +270,17 @@ const ColorFocus = (() => {
     return prefix(profile, role) + roles[role];
   }
 
+  function applyCommand(profile) {
+    return "应用这套 Color Focus 配置并同步到当前主题：\n" + JSON.stringify(validate(profile));
+  }
+
   function prompt(profile) {
     const colors = Object.entries(roles)
       .map(([role, name]) => name + " " + colorFor(profile.dark, role) + " / " + colorFor(profile.light, role))
       .join("，");
     return [
       "请在接下来的回复里沿用我的 Color Focus 阅读偏好。",
+      "首次收到这条提示词，或我要求调整配色、底色与方案时：如果你的界面支持渲染交互式 HTML / Artifact / Canvas，请先直接返回一个自带实时预览的交互配色面板（含深浅底切换、暖金/粉金/海盐/莓紫预设、纯彩无底/全彩带柔底/仅重点上色/荧光划重点方案、各元素选色器，且默认无底色），让我直接调整并查看效果；不支持 HTML 时，再用简短选项询问是否加底色（默认不加）及偏好方案。",
       "短问题直接回答。长回复把结论放在前面，每段说一件事，只加粗最值得回看的短语。有先后顺序的步骤用编号。",
       "在配好主题的聊天里用原生 Markdown。用标题分层、粗体标重点、斜体写补充、行内代码标文件名或命令。生成能设置样式的内容时，按下面的深色 / 浅色配对着色，正文沿用界面原色。",
       colors + "。主动加粗的短语或整句使用「Agent 加粗」色，包括标题、列表、链接和引用中的粗体。底色设为" + highlights[profile.highlight] + (profile.highlight === "none" ? "（默认不加任何背景底色，如需淡底色或荧光底色先询问我再开启）" : "") + "，主标题色也用于表头与链接。" + (profile.rhythm ? "开启段落与清单全彩轮换：生成可设样式的内容时，相邻段落和列表项按主标题、行内代码、补充、小标题四组高对比衍生墨色均衡轮换，避免单一颜色占比过高或出现大片单调黑/白正文" + (profile.highlight === "none" ? "，保持纯彩色文字、不铺背景色块。" : "，并配合淡底色与左竖条区分层次。") : ""),
@@ -391,7 +408,7 @@ const ColorFocus = (() => {
     if (!section.test(editor)) throw new Error("配色器缺少启动配色字段。");
     return editor.replace(section, (_, start, end) => start + JSON.stringify(profile) + end);
   }
-  return { roles, presets, highlights, hex, validate, preset, colorFor, prefix, label, prompt, css, withProfile };
+  return { roles, presets, highlights, modes, hex, validate, preset, colorFor, prefix, label, applyCommand, prompt, css, withProfile };
 })();
 
 if (typeof module !== "undefined" && module.exports) {
@@ -476,9 +493,14 @@ function updatePreview() {
   previewStyle.textContent = ColorFocus.css(profile);
   for (const button of byId("presets").children) {
     const key = button.dataset.preset;
-    const match = JSON.stringify(profile) === JSON.stringify(ColorFocus.preset(key, profile.markers, profile.rhythm));
+    const match = JSON.stringify(profile) === JSON.stringify(ColorFocus.preset(key, profile.markers, profile.rhythm, profile.highlight));
     button.setAttribute("aria-pressed", String(match));
     button.style.setProperty("--dot", ColorFocus.presets[key].dot?.[mode] ?? ColorFocus.presets[key][mode].focus);
+  }
+  for (const button of byId("modes").querySelectorAll("button")) {
+    const item = ColorFocus.modes.find(m => m.id === button.dataset.scheme);
+    const match = Boolean(item && Boolean(profile.rhythm) === item.rhythm && profile.highlight === item.highlight);
+    button.setAttribute("aria-pressed", String(match));
   }
 }
 function refresh() {
@@ -561,9 +583,21 @@ for (const [key, data] of Object.entries(ColorFocus.presets)) {
   dot.setAttribute("aria-hidden", "true");
   button.append(dot, document.createTextNode(data.label));
   button.addEventListener("click", () => {
-    profile = ColorFocus.preset(key, profile.markers, profile.rhythm); refresh(); edited();
+    profile = ColorFocus.preset(key, profile.markers, profile.rhythm, profile.highlight); refresh(); edited();
   });
   byId("presets").append(button);
+}
+for (const item of ColorFocus.modes) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.scheme = item.id;
+  button.textContent = item.label;
+  button.addEventListener("click", () => {
+    profile.rhythm = item.rhythm;
+    profile.highlight = item.highlight;
+    refresh(); edited();
+  });
+  byId("modes").append(button);
 }
 for (const [index, role] of Object.keys(ColorFocus.roles).entries()) {
   addColor(role, index < 4 ? "main-colors" : "other-colors");
@@ -602,20 +636,34 @@ function saveFile(name, content, type) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-byId("copy-prompt").addEventListener("click", async () => {
-  if (!ready()) return;
-  const value = ColorFocus.prompt(profile);
+async function copyText(value, okMsg, manualMsg) {
   try {
     await navigator.clipboard.writeText(value);
-    status("已复制。可以粘贴到其他 Agent 的对话开头或自定义指令。");
+    status(okMsg);
   } catch {
     const box = byId("copy-area");
     box.value = value; box.hidden = false; box.focus(); box.select();
     try {
-      if (document.execCommand("copy")) { box.hidden = true; status("提示词已复制。"); return; }
+      if (document.execCommand("copy")) { box.hidden = true; status(okMsg); return; }
     } catch { /* Keep the text selected for manual copying. */ }
-    status("提示词已选中，可以手动复制。");
+    status(manualMsg);
   }
+}
+byId("copy-apply").addEventListener("click", () => {
+  if (!ready()) return;
+  copyText(
+    ColorFocus.applyCommand(profile),
+    "已复制当前配置。直接粘贴发给 Agent，即可保存并同步到主题。",
+    "配置已选中，请手动复制后发给 Agent 生效。"
+  );
+});
+byId("copy-prompt").addEventListener("click", () => {
+  if (!ready()) return;
+  copyText(
+    ColorFocus.prompt(profile),
+    "已复制。可以粘贴到其他 Agent 的对话开头或自定义指令。",
+    "提示词已选中，可以手动复制。"
+  );
 });
 byId("export-profile").addEventListener("click", () => {
   if (ready()) saveFile("palette.json", JSON.stringify(profile, null, 2) + "\n", "application/json");
