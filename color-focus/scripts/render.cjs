@@ -17,7 +17,7 @@ const ColorFocus = (() => {
       label: "暖金",
       dark: { focus: "#FFD166", heading: "#7CC4FF", note: "#C4B5FD", subheading: "#6EE7B7", code: "#5EEAD4", quote: "#FBBF24", bullet: "#7CC4FF" },
       light: { focus: "#92400E", heading: "#1D4ED8", note: "#6D28D9", subheading: "#0F766E", code: "#0F766E", quote: "#D97706", bullet: "#2563EB" },
-      highlight: "soft",
+      highlight: "none",
     },
     blush: {
       label: "粉金",
@@ -25,9 +25,9 @@ const ColorFocus = (() => {
         dark: "linear-gradient(135deg, #FF94C2 50%, #FFD166 50%)",
         light: "linear-gradient(135deg, #BE185D 50%, #92400E 50%)",
       },
-      dark: { focus: "#FFD166", heading: "#7CC4FF", note: "#C4B5FD", subheading: "#FF94C2", code: "#5EEAD4", quote: "#FF85B8", bullet: "#F9A8D4" },
-      light: { focus: "#92400E", heading: "#1D4ED8", note: "#6D28D9", subheading: "#BE185D", code: "#0F766E", quote: "#C81E68", bullet: "#C81E68" },
-      highlight: "soft",
+      dark: { focus: "#FFD166", heading: "#7CC4FF", note: "#C4B5FD", subheading: "#FF94C2", code: "#5EEAD4", quote: "#FBBF24", bullet: "#5EEAD4" },
+      light: { focus: "#92400E", heading: "#1D4ED8", note: "#6D28D9", subheading: "#BE185D", code: "#0F766E", quote: "#D97706", bullet: "#0F766E" },
+      highlight: "none",
     },
     sea: {
       label: "海盐",
@@ -39,7 +39,7 @@ const ColorFocus = (() => {
       label: "莓紫",
       dark: { focus: "#FFACD2", heading: "#D3B8FF", note: "#A6D7E4", subheading: "#E8B4EC", code: "#9DE3C5", quote: "#E6B9CF", bullet: "#C4B6EB" },
       light: { focus: "#992260", heading: "#654297", note: "#326577", subheading: "#7C397E", code: "#186851", quote: "#8B4168", bullet: "#684895" },
-      highlight: "soft",
+      highlight: "none",
     },
   };
   const highlights = { none: "无底色", soft: "淡底色", vivid: "荧光底色" };
@@ -119,7 +119,7 @@ const ColorFocus = (() => {
       "请在接下来的回复里沿用我的 Color Focus 阅读偏好。",
       "短问题直接回答。长回复把结论放在前面，每段说一件事，只加粗最值得回看的短语。有先后顺序的步骤用编号。",
       "在配好主题的聊天里用原生 Markdown。用标题分层、粗体标重点、斜体写补充、行内代码标文件名或命令。生成能设置样式的内容时，按下面的深色 / 浅色配对着色，正文沿用界面原色。",
-      colors + "。主动加粗的短语或整句使用「Agent 加粗」色，包括标题、列表、链接和引用中的粗体。重点底色设为" + highlights[profile.highlight] + "，主标题色也用于表头。" + (profile.rhythm ? "开启段落与清单全彩轮换：生成可设样式的内容时，相邻段落和列表项按主标题、小标题、行内代码、补充四组高对比衍生墨色轮换，列表项带彩色左竖条和淡底，链接用小标题色，行内代码带浅底胶囊，避免大片单调黑/白正文。" : ""),
+      colors + "。主动加粗的短语或整句使用「Agent 加粗」色，包括标题、列表、链接和引用中的粗体。底色设为" + highlights[profile.highlight] + (profile.highlight === "none" ? "（默认不加任何背景底色，如需淡底色或荧光底色先询问我再开启）" : "") + "，主标题色也用于表头与链接。" + (profile.rhythm ? "开启段落与清单全彩轮换：生成可设样式的内容时，相邻段落和列表项按主标题、行内代码、补充、小标题四组高对比衍生墨色均衡轮换，避免单一颜色占比过高或出现大片单调黑/白正文" + (profile.highlight === "none" ? "，保持纯彩色文字、不铺背景色块。" : "，并配合淡底色与左竖条区分层次。") : ""),
       "普通 Markdown 或显示能力未知时，把标记紧贴主动加粗的文字，例如「" + prefix(profile, "bold") + "**先保存草稿**」。需要段落标签时可用「" + label(profile, "focus") + "」或「" + label(profile, "note") + "」。" + (profile.markers ? "相邻的重点可以共用一个标记。" : "保留原生加粗和纯文字标签。") + "把 HTML 标签、ANSI 转义码和色号留在样式设置里。",
       "我要求纯文本、代码、JSON、逐字引用等格式时，交付内容严格按指定格式。我临时指定配色或排版时，优先采用当次要求。",
     ].join("\n\n") + "\n";
@@ -129,32 +129,33 @@ const ColorFocus = (() => {
     const colors = profile[mode];
     const rgba = (color, opacity) => "rgba(" + [...rgb(color), opacity].join(", ") + ")";
     const rich = Boolean(profile.rhythm);
+    const tinted = profile.highlight !== "none";
     const alpha = {
       none: 0,
       soft: rich ? 0.18 : (mode === "dark" ? 0.12 : 0.14),
       vivid: mode === "dark" ? 0.29 : 0.23,
     };
-    const tintAlpha = mode === "dark" ? 0.09 : 0.065;
+    const tintAlpha = !tinted ? 0 : (mode === "dark" ? 0.09 : 0.065);
     const inkBase = mode === "dark" ? "#FFFFFF" : "#16161C";
     const inkRatio = mode === "dark" ? 0.52 : 0.75;
-    const cycle = [colors.heading, colors.subheading, colors.code, colors.note];
+    const cycle = [colors.heading, colors.code, colors.note, colors.subheading];
     const declarations = Object.keys(roles).map(role => "  --cf-" + role + ": " + colorFor(colors, role) + ";");
     declarations.push(
-      "  --cf-focus-fill: " + rgba(colors.focus, alpha[profile.highlight]) + ";",
-      "  --cf-bold-fill: " + rgba(colorFor(colors, "bold"), alpha[profile.highlight]) + ";",
-      "  --cf-quote-fill: " + rgba(colors.quote, rich ? 0.11 : 0.08) + ";",
-      "  --cf-quote-ring: " + rgba(colors.subheading, mode === "dark" ? 0.55 : 0.45) + ";",
-      "  --cf-code-fill: " + rgba(colors.code, mode === "dark" ? 0.12 : 0.09) + ";",
-      "  --cf-code-ring: " + rgba(colors.code, mode === "dark" ? 0.28 : 0.22) + ";",
-      "  --cf-table-fill: " + rgba(colors.heading, 0.09) + ";",
-      "  --cf-focus-pad: " + (profile.highlight === "none" ? "0" : "0.04em 0.25em") + ";"
+      "  --cf-focus-fill: " + (tinted ? rgba(colors.focus, alpha[profile.highlight]) : "transparent") + ";",
+      "  --cf-bold-fill: " + (tinted ? rgba(colorFor(colors, "bold"), alpha[profile.highlight]) : "transparent") + ";",
+      "  --cf-quote-fill: " + (tinted ? rgba(colors.quote, rich ? 0.11 : 0.08) : "transparent") + ";",
+      "  --cf-link-ring: " + rgba(colors.heading, mode === "dark" ? 0.55 : 0.45) + ";",
+      "  --cf-code-fill: " + (tinted ? rgba(colors.code, mode === "dark" ? 0.12 : 0.09) : "transparent") + ";",
+      "  --cf-code-ring: " + (tinted ? rgba(colors.code, mode === "dark" ? 0.28 : 0.22) : "transparent") + ";",
+      "  --cf-table-fill: " + (tinted ? rgba(colors.heading, 0.09) : "transparent") + ";",
+      "  --cf-focus-pad: " + (tinted ? "0.04em 0.25em" : "0") + ";"
     );
     cycle.forEach((accent, index) => {
       const slot = index + 1;
       declarations.push(
         "  --cf-ink-" + slot + ": " + mix(accent, inkBase, inkRatio) + ";",
         "  --cf-bar-" + slot + ": " + accent + ";",
-        "  --cf-tint-" + slot + ": " + rgba(accent, tintAlpha) + ";"
+        "  --cf-tint-" + slot + ": " + (tinted ? rgba(accent, tintAlpha) : "transparent") + ";"
       );
     });
     return declarations.join("\n");
@@ -171,35 +172,45 @@ const ColorFocus = (() => {
     const boldRoot = t3 ? ":is(.dark, :root:not(.dark)) " + chatText : root;
     const important = t3 ? " !important" : "";
     const rich = Boolean(profile.rhythm);
+    const tinted = profile.highlight !== "none";
     const rules = [
-      [":is(h1, h2)", rich ? "color: var(--cf-heading); border-inline-start: 3px solid var(--cf-heading); background: linear-gradient(90deg, var(--cf-tint-1), transparent); padding: 0.14em 0.55em; border-radius: 0 0.4em 0.4em 0" : "color: var(--cf-heading)"],
-      ["h3", rich ? "color: var(--cf-subheading); border-inline-start: 3px solid var(--cf-subheading); background: linear-gradient(90deg, var(--cf-tint-2), transparent); padding: 0.1em 0.5em; border-radius: 0 0.35em 0.35em 0" : "color: var(--cf-subheading)"],
+      [":is(h1, h2)", rich && tinted ? "color: var(--cf-heading); border-inline-start: 3px solid var(--cf-heading); background: linear-gradient(90deg, var(--cf-tint-1), transparent); padding: 0.14em 0.55em; border-radius: 0 0.4em 0.4em 0" : "color: var(--cf-heading)"],
+      ["h3", rich && tinted ? "color: var(--cf-subheading); border-inline-start: 3px solid var(--cf-subheading); background: linear-gradient(90deg, var(--cf-tint-4), transparent); padding: 0.1em 0.5em; border-radius: 0 0.35em 0.35em 0" : "color: var(--cf-subheading)"],
       [":is(h4, h5, h6, em):not(pre *)", "color: var(--cf-note)"],
       ["mark:not(pre *)", "color: var(--cf-focus); background: var(--cf-focus-fill); padding: var(--cf-focus-pad); border-radius: 0.22em"],
-      ["code:not(pre *)", rich ? "color: var(--cf-code); background: var(--cf-code-fill); border: 1px solid var(--cf-code-ring); padding: 0.04em 0.34em; border-radius: 0.32em" : "color: var(--cf-code)"],
-      ["blockquote", "border-inline-start: 3px solid var(--cf-quote); background: var(--cf-quote-fill); padding: 0.45em 0.85em; border-radius: " + (rich ? "0 0.4em 0.4em 0" : "0.38em") + (rich ? "; color: var(--cf-ink-4)" : (t3 ? "; color: var(--foreground, inherit)" : ""))],
+      ["code:not(pre *)", rich && tinted ? "color: var(--cf-code); background: var(--cf-code-fill); border: 1px solid var(--cf-code-ring); padding: 0.04em 0.34em; border-radius: 0.32em" : "color: var(--cf-code)"],
+      ["blockquote", "border-inline-start: 3px solid var(--cf-quote); background: var(--cf-quote-fill); padding: " + (tinted ? "0.45em 0.85em; border-radius: " + (rich ? "0 0.4em 0.4em 0" : "0.38em") : "0.1em 0 0.1em 0.85em") + (rich ? "; color: var(--cf-ink-3)" : (t3 ? "; color: var(--foreground, inherit)" : ""))],
       ["ul > li::marker", "color: var(--cf-bullet)"],
       ["ol > li::marker", "color: var(--cf-quote); font-weight: 600"],
       ["th", "color: var(--cf-heading); background: var(--cf-table-fill)"],
     ];
     if (rich) {
       rules.push(
-        ['a:not(pre *, :where(button, [role="button"], .chat-markdown-codeblock) *)', "color: var(--cf-subheading); text-decoration-color: var(--cf-quote-ring); text-underline-offset: 2px"],
-        ["hr", "border: 0; height: 2px; background: linear-gradient(90deg, var(--cf-heading), var(--cf-subheading), var(--cf-code)); opacity: 0.45; border-radius: 999px"],
-        ["blockquote p", "color: var(--cf-ink-4)"],
+        ['a:not(pre *, :where(button, [role="button"], .chat-markdown-codeblock) *)', "color: var(--cf-heading); text-decoration-color: var(--cf-link-ring); text-underline-offset: 2px"],
+        ["hr", "border: 0; height: 2px; background: linear-gradient(90deg, var(--cf-heading), var(--cf-code), var(--cf-note), var(--cf-subheading)); opacity: 0.45; border-radius: 999px"],
+        ["blockquote p", "color: var(--cf-ink-3)"],
         ["tbody tr:nth-child(odd) td", "color: var(--cf-ink-1)"],
-        ["tbody tr:nth-child(even) td", "color: var(--cf-ink-2); background: var(--cf-tint-2)"],
-        [":is(ul, ol) > li", "padding: 0.24em 0.65em; margin: 0.3em 0; border-radius: 0 0.4em 0.4em 0; border-inline-start: 3px solid var(--cf-bar-1); background: var(--cf-tint-1)"],
-        ["li :is(ul, ol) > li", "background: transparent; padding: 0.12em 0.5em; margin: 0.18em 0; border-inline-start-width: 2px"]
+        ["tbody tr:nth-child(even) td", tinted ? "color: var(--cf-ink-2); background: var(--cf-tint-2)" : "color: var(--cf-ink-2)"]
       );
+      if (tinted) {
+        rules.push(
+          [":is(ul, ol) > li", "padding: 0.24em 0.65em; margin: 0.3em 0; border-radius: 0 0.4em 0.4em 0; border-inline-start: 3px solid var(--cf-bar-1); background: var(--cf-tint-1)"],
+          ["li :is(ul, ol) > li", "background: transparent; padding: 0.12em 0.5em; margin: 0.18em 0; border-inline-start-width: 2px"]
+        );
+      }
       for (let slot = 1; slot <= 4; slot++) {
         const mod = slot === 4 ? "4n" : "4n+" + slot;
         rules.push(
           ["p:not(blockquote p, li p, pre *):nth-of-type(" + mod + ")", "color: var(--cf-ink-" + slot + ")"],
           [":is(ul, ol) > li:nth-child(" + mod + "), " + root + " :is(ul, ol) > li:nth-child(" + mod + ") > p", "color: var(--cf-ink-" + slot + ")"],
-          [":is(ul, ol) > li:nth-child(" + mod + ")", "border-inline-start-color: var(--cf-bar-" + slot + "); background: var(--cf-tint-" + slot + ")"],
-          ["li :is(ul, ol) > li:nth-child(" + mod + ")", "background: transparent"]
+          [":is(ul, ol) > li:nth-child(" + mod + ")::marker", "color: var(--cf-bar-" + slot + "); font-weight: 600"]
         );
+        if (tinted) {
+          rules.push(
+            [":is(ul, ol) > li:nth-child(" + mod + ")", "border-inline-start-color: var(--cf-bar-" + slot + "); background: var(--cf-tint-" + slot + ")"],
+            ["li :is(ul, ol) > li:nth-child(" + mod + ")", "background: transparent"]
+          );
+        }
       }
     }
     const formatted = rules.map(([selector, properties]) => {

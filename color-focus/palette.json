@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "highlight": "soft",
+  "highlight": "none",
   "markers": true,
   "rhythm": true,
   "dark": {
@@ -9,8 +9,8 @@
     "note": "#C4B5FD",
     "subheading": "#FF94C2",
     "code": "#5EEAD4",
-    "quote": "#FF85B8",
-    "bullet": "#F9A8D4"
+    "quote": "#FBBF24",
+    "bullet": "#5EEAD4"
   },
   "light": {
     "focus": "#92400E",
@@ -18,7 +18,7 @@
     "note": "#6D28D9",
     "subheading": "#BE185D",
     "code": "#0F766E",
-    "quote": "#C81E68",
-    "bullet": "#C81E68"
+    "quote": "#D97706",
+    "bullet": "#0F766E"
   }
 }
